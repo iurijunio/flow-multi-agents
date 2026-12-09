@@ -2,6 +2,8 @@
 export const other = {
   roles: ["coordinator"],
   generatesFiles: false,
+  modelPattern: /./,
+  modelExample: "anything",
   guard: "none (instructions only; nothing blocks a forbidden command)",
   skillsDir: null,
   marker: null,

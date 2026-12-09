@@ -4,6 +4,8 @@ import { piUsage } from "../telemetry/pi.mjs";
 export const pi = {
   roles: ["implementer"],
   generatesFiles: true,
+  modelPattern: /^[^/]+\/.+$/,
+  modelExample: "provider/model",
   guard: "extension (blocks forbidden commands, redirects TEMP)",
   skillsDir: ".pi/skills",
   marker: ".pi/extensions/flow-guard.ts",

@@ -5,14 +5,18 @@ import { adapterOf } from "../adapters/index.mjs";
 import { readConfig } from "../config.mjs";
 import { COORDINATOR_FILE, CONFIG_FILE, FLOW_DIR, GENERATED_IGNORES, LIB_DIR, STANDARDS_FILE, TEMPLATES_DIR } from "../run/paths.mjs";
 import { upsertAgentsBlock } from "./agents-block.mjs";
-import { ROLES, neutralSkillFiles, skillFiles } from "../roles/roles.mjs";
+import { activeRoles, neutralSkillFiles, skillFiles } from "../roles/roles.mjs";
 import { renderTemplate } from "./template.mjs";
 
 const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
 
 /** Every generated file, and the JSON merges, for the roles the config assigns. */
+const researchRule = (config) => (config.roles.researcher
+  ? "- Research (web, docs, comparisons, library choices) goes to your `researcher` agent, not to you: it runs on a cheaper model. It writes `docs/research/<slug>.md`; read only the summary it returns."
+  : "- No researcher is configured: keep research short and note sources and dates in `docs/research/<slug>.md`.");
+
 function plan(source, config) {
-  const template = (name, variables) => renderTemplate(readFileSync(join(source, "templates", name), "utf8"), variables);
+  const template = (name, variables) => renderTemplate(readFileSync(join(source, "templates", name), "utf8"), { researchRule: researchRule(config), ...variables });
   const files = {
     [`${FLOW_DIR}/${CONFIG_FILE}`]: json(config),
     [`${FLOW_DIR}/.gitignore`]: `${GENERATED_IGNORES.join("\n")}\n`,
@@ -21,7 +25,7 @@ function plan(source, config) {
   };
   for (const name of readdirSync(join(source, "templates", "docs"))) files[`${FLOW_DIR}/${TEMPLATES_DIR}/${name}`] = template(`docs/${name}`);
   const merges = {};
-  for (const role of ROLES) {
+  for (const role of activeRoles(config)) {
     const adapter = adapterOf(config, role);
     const body = template(role === "coordinator" ? "coordinator.md" : `roles/${role}.md`);
     const out = adapter.render({ role, roleConfig: config.roles[role], body, template });

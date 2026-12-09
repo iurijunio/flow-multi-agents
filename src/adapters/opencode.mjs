@@ -25,6 +25,8 @@ function skillRules(role, roleConfig) {
 export const opencode = {
   roles: ["reviewer"],
   generatesFiles: true,
+  modelPattern: /^[^/]+\/.+$/,
+  modelExample: "provider/model",
   guard: "permissions (shell and edit allow-list, no questions)",
   skillsDir: ".opencode/skills",
   marker: ".opencode/agents/reviewer.md",

@@ -14,12 +14,21 @@ export function withFlowHook(settings) {
 }
 
 export const claude = {
-  roles: ["coordinator"],
+  roles: ["coordinator", "researcher"],
   generatesFiles: true,
+  multiRole: true, // its role files do not collide
+  modelPattern: /^[a-z][a-z0-9.-]*$/,
+  modelExample: "a model alias such as haiku",
   guard: "PreToolUse hook (denies worker-start and other forbidden commands, asks on risky ones)",
   skillsDir: null,
   marker: null,
   usage: claudeUsage,
   probe: null,
-  render: ({ body }) => ({ files: { ".claude/rules/flow.md": body }, merges: { ".claude/settings.json": withFlowHook } }),
+  render({ role, roleConfig, body, template }) {
+    if (role === "researcher") {
+      const agent = template("adapters/claude-researcher.md", { researcherModel: roleConfig.model, roleBody: body.trim() });
+      return { files: { ".claude/agents/researcher.md": agent }, merges: {} };
+    }
+    return { files: { ".claude/rules/flow.md": body }, merges: { ".claude/settings.json": withFlowHook } };
+  },
 };

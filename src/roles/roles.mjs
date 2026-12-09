@@ -3,10 +3,15 @@
 import { NEUTRAL_SKILLS_DIR } from "../run/paths.mjs";
 
 export const ROLES = ["coordinator", "implementer", "reviewer"];
+export const OPTIONAL_ROLES = ["researcher"];
+
+/** The required roles plus the optional ones this config uses. */
+export const activeRoles = (config) => [...ROLES, ...OPTIONAL_ROLES.filter((role) => config.roles[role])];
 
 export const ROLE_SKILLS = {
   implementer: ["ground-truth", "surgical-change", "fix-from-review", "ponytail"],
   reviewer: ["architecture-review", "browser-test"],
+  researcher: ["research"],
   coordinator: ["humanize", "promote-improvement", "curate-memory"],
 };
 

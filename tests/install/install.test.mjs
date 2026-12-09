@@ -26,6 +26,11 @@ test("install generates files, keeps existing ones, hooks once, one AGENTS.md bl
     const agents = read(target, "AGENTS.md");
     assert.match(agents, /^# My project/);
     assert.equal(agents.split("flow:begin").length, 2);
+    const researcher = read(target, ".claude/agents/researcher.md");
+    assert.match(researcher, /^model: haiku$/m);
+    assert.match(researcher, /tools: WebSearch, WebFetch, Read, Write/);
+    assert.match(read(target, ".flow/coordinator.md"), /goes to your `researcher` agent/);
+    assert.match(read(target, ".flow/skills/research.md"), /# Research/);
     const reviewer = read(target, ".opencode/agents/reviewer.md");
     assert.ok(reportPath(target, "x", "review").replaceAll("\\", "/").includes("/.flow/runs/"));
     assert.match(reviewer, /skill, resource: "\*", effect: deny/);

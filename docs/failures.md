@@ -33,9 +33,11 @@ fighting a worker launch).
 | Tool names leaking, key-order dependence, reinstall leaving stale files, optional step breaking the main path | extra checks in `architecture-review` | skill |
 | One fix round wasted on loose fixes | `fix-from-review` skill | skill |
 | `pass` claimed without running anything | `EVIDENCE` line in the report; `report` warns when a pass has none | code, text |
+| Research done by the coordinator on the expensive model | optional `researcher` role: Claude subagent on `haiku` (`.claude/agents/researcher.md`), `research` skill, output in `docs/research/` | config, skill |
 | Coordinator rules loaded every session though used once | learning and memory moved to `promote-improvement` and `curate-memory` skills read after `close` | skills |
 
 ## Not solved or not yet verified
+- The Claude `researcher` runs as a subagent inside the coordinator's session, so `tokens` counts it under the coordinator; its model is only visible in the session files.
 - Preflight calls each CLI directly, not through Orca: the OpenCode `--prompt` launch problem needs a
   real `worker-start` to be confirmed fixed.
 - Verified on real Orca (2026-12-09): feature worktree, Pi and OpenCode workers inside it, board columns, reports in the main checkout.

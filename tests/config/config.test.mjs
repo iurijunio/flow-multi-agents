@@ -50,3 +50,23 @@ test("an agent must support the role, and roles need different agents", () => {
     other.done();
   }
 });
+
+test("the researcher is optional, takes a model alias on Claude and is refused elsewhere", () => {
+  const base = { coordinator: { agent: "claude" }, implementer: { agent: "pi", model: "p/m" }, reviewer: { agent: "opencode", model: "p/m" } };
+  const cases = [
+    [{ ...base }, null],
+    [{ ...base, researcher: { agent: "claude", model: "haiku" } }, null],
+    [{ ...base, researcher: { agent: "claude", model: "p/m" } }, /model alias/],
+    [{ ...base, researcher: { agent: "claude" } }, /model alias/],
+    [{ ...base, researcher: { agent: "pi", model: "p/m" } }, /no adapter for the researcher role/],
+  ];
+  for (const [roles, expected] of cases) {
+    const c = config({ version: 2, roles });
+    try {
+      if (expected) assert.throws(() => readConfig(c.path), expected);
+      else assert.ok(readConfig(c.path));
+    } finally {
+      c.done();
+    }
+  }
+});

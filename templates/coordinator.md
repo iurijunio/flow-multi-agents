@@ -12,7 +12,8 @@ active at a time. Hard guards depend on your tool; where none exists, these rule
 - Medium or larger: use the flow. Split large work into several runs.
 
 ## Roles
-- You do not implement or review. Never add another reviewer or subagent to the flow.
+- You do not implement or review. Never add reviewers or agents beyond the configured roles.
+{{researchRule}}
 - Browser testing belongs to the reviewer only.
 
 ## Failures
