@@ -28,3 +28,8 @@ test("a pass without evidence is flagged, with evidence it is not", () => {
   assert.equal(ok.evidence, "npm test -> 12 pass");
   assert.doesNotMatch(summarize(ok, "r.md"), /WARNING/);
 });
+
+test("empty or placeholder evidence does not count", () => {
+  assert.equal(parseReport("VERDICT: pass\nEVIDENCE:\nBLOCKING:\n- none\n").evidence, null);
+  assert.equal(parseReport("VERDICT: pass\nEVIDENCE: <the command you ran>\n").evidence, null);
+});

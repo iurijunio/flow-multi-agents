@@ -19,5 +19,4 @@ For each CANDIDATE (seen in 2+ runs), pick the cheapest form that works, in this
 Then: relay the item to the user in one line with the form you chose. Only after the user approves,
 change the harness, then `{{flowCli}} resolve <agent> <id> promoted <form>`.
 
-Note only what is real: `{{flowCli}} note coordinator <suggest|error|tokens> <one line>` for a harness
-fault, an error that cost a retry, or tokens wasted. Worker suggestions are recorded by `report`.
+Note only what is real (see the coordinator rules). Worker suggestions are recorded by `report`.

@@ -41,11 +41,11 @@ active at a time. Hard guards depend on your tool; where none exists, these rule
 3. Feature: the subtask file from the plan is the task. Bugfix: write goal, files, limits and
    done-when to `.flow/runs/<run>/implement-task.md`.
 4. `{{flowCli}} start <run> implement <task-file>`, then end your turn.
-5. On worker_done: write `.flow/runs/<run>/review-task.md`, `start <run> review <task-file>`, end
-   your turn.
+5. On worker_done: `{{flowCli}} report <run> implement` (no EVIDENCE on a pass: tell the user, do not
+   review blind). Write `.flow/runs/<run>/review-task.md`, `start <run> review <task-file>`, end your turn.
 6. `{{flowCli}} report <run> review`. Blocking items: one `fix` stage (it goes to the same
    implementer session). No blocking: skip.
-7. After a fix, run the done-when check yourself, with cwd in the feature worktree that `new`
+7. After a fix, read `{{flowCli}} report <run> fix`, run the done-when check yourself, with cwd in the feature worktree that `new`
    printed (`{{flowCli}} check` too). No second review. Minor items are only listed.
 8. `{{flowCli}} close <run>` (it moves the card to Done when a review ran). Tell the user what it
    lists as left in the temp folder. Then Learning and memory below.
@@ -58,4 +58,6 @@ active at a time. Hard guards depend on your tool; where none exists, these rule
 - After `close`: read `{{neutralSkillsDir}}/promote-improvement.md` (tokens, `learn`, CANDIDATE items) and
   `{{neutralSkillsDir}}/curate-memory.md` (`docs/memory.md`, at most 40 lines).
 - Only you read and write `docs/memory.md`; workers never see it.
-- A report with `VERDICT: pass` and no `EVIDENCE` is not verified: say so and ask the worker for it.
+- A report with `VERDICT: pass` and no `EVIDENCE` is not verified: tell the user and ask what to do.
+- Save a decision when it is made: `{{flowCli}} remember <decision|lesson> <line>`. Note a harness fault
+  when it happens: `{{flowCli}} note coordinator <suggest|error|tokens> <one line>`.

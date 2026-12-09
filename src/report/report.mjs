@@ -22,7 +22,8 @@ export function parseReport(text) {
     if (header) current = header;
     else if (current && line.startsWith("- ") && !/^-\s*"?none\.?"?\s*$/i.test(line)) lists[current].push(line.slice(2));
   }
-  const evidence = /^EVIDENCE:\s*(\S.*)$/im.exec(text)?.[1] ?? null;
+  const found = /^EVIDENCE:[ \t]*(\S.*)$/im.exec(text)?.[1] ?? null;
+  const evidence = found?.startsWith("<") ? null : found; // the unfilled placeholder is no evidence
   return { verdict, evidence, blocking: lists.BLOCKING, minor: lists.MINOR, suggest: lists.SUGGEST };
 }
 

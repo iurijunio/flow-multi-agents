@@ -9,7 +9,7 @@ Standard: `.flow/code-standards.md`. Read it once; do not restate it. This skill
 defines BLOCKING, MINOR and SUGGEST.
 
 1. **Scope.** List changed files: `git status --short`. Review only those and what they import.
-2. **Mechanical.** Run `{{flowCli}} check`. Whatever it lists is BLOCKING. Do not re-measure sizes by hand.
+2. **Mechanical.** Run `{{flowCli}} check`. Whatever it lists is BLOCKING. Do not re-measure sizes by hand. Quote this run in `EVIDENCE:`.
 3. **Judgement.** Read the diff and look only for what a machine cannot see:
    - One responsibility per file and function; names say what lives there; no `utils`/`helpers`.
    - Layers: domain never imports UI, storage or network.

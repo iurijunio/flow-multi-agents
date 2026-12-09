@@ -12,5 +12,6 @@ There is one fix round. Each item must land.
    do not invent a change.
 3. Fix the cause the item names, in the place it names. No other edit.
 4. After all items, run `{{flowCli}} check` and the done-when check.
-5. Report one line per item: `fixed` (what changed) or `not fixed` (why). A new problem you caused
-   or found goes under BLOCKING.
+5. Report in the usual shape. Under `MINOR:` one line per item: `fixed: <file:line> what changed` or
+   `not fixed: <file:line> why`. A new problem you caused or found goes under `BLOCKING:`. `EVIDENCE:`
+   is the `check` or done-when run.
