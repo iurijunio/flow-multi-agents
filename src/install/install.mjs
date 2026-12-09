@@ -1,5 +1,5 @@
 // Copies the harness into a project. Never overwrites a file the project already changed.
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { adapterOf } from "../adapters/index.mjs";
 import { readConfig } from "../config.mjs";
@@ -57,6 +57,7 @@ export function install(source, target) {
   if (!existsSync(target)) throw new Error(`target does not exist: ${target}`);
   const config = readConfig(join(source, "harness.config.json"));
   const skipped = [];
+  rmSync(join(target, FLOW_DIR, LIB_DIR), { recursive: true, force: true }); // no stale modules
   cpSync(join(source, "src"), join(target, FLOW_DIR, LIB_DIR), { recursive: true });
   const { files, merges } = plan(source, config);
   for (const [file, content] of Object.entries(files)) writeNew(join(target, file), content, skipped);

@@ -21,7 +21,7 @@ const WORKER_COMMANDS = [
   { pattern: /\bgit\s+(commit|push|reset|clean|checkout|restore|rebase)\b/, reason: "Workers do not change git history." },
   { pattern: /\borca\b.*\b(worker-start|task-create|terminal\s+create)\b|orchestration\s+dispatch\b/, reason: "Workers do not delegate." },
   { pattern: BROWSER, reason: "Browser testing belongs to the reviewer." },
-    { pattern: new RegExp(`(^|[;&|]\\s*)(${IDENTITIES.map(({ command }) => command).join("|")})\\s`), reason: "Workers do not start other agents." },
+  { pattern: new RegExp(`(^|[;&|]\\s*)(${IDENTITIES.map(({ command }) => escapeRegex(command)).join("|")})\\s`), reason: "Workers do not start other agents." },
 ];
 
 const GLOBAL_CONFIG = new RegExp(`(^~|/users/[^/]+|^/home/[^/]+)/(${IDENTITIES.map(({ globalConfigDir }) => escapeRegex(globalConfigDir)).join("|")})/`, "i");

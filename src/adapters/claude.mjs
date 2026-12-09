@@ -7,8 +7,8 @@ const HOOK_MATCHER = "Bash|PowerShell|Edit|Write";
 
 export function withFlowHook(settings) {
   const command = `node "$CLAUDE_PROJECT_DIR/${FLOW_DIR}/${LIB_DIR}/${HOOK_SCRIPT}"`;
-  const existing = settings.hooks?.PreToolUse ?? [];
-  if (JSON.stringify(existing).includes(HOOK_SCRIPT)) return settings;
+  // Drop any earlier flow hook (this script or an older location) so a reinstall leaves exactly one.
+  const existing = (settings.hooks?.PreToolUse ?? []).filter((item) => !JSON.stringify(item).includes("claude-hook.mjs"));
   const entry = { matcher: HOOK_MATCHER, hooks: [{ type: "command", command }] };
   return { ...settings, hooks: { ...settings.hooks, PreToolUse: [...existing, entry] } };
 }
