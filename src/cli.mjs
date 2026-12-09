@@ -7,8 +7,8 @@ import { readConfig } from "./config.mjs";
 import { formatChecks, preflight } from "./preflight/preflight.mjs";
 import { readReport, summarize } from "./report/report.mjs";
 import { closeRun, releaseRun } from "./run/close.mjs";
-import { createRun } from "./run/new-run.mjs";
-import { CONFIG_FILE, SKILL_DIR, reportPath, runTempDir } from "./run/paths.mjs";
+import { beginRun } from "./run/begin.mjs";
+import { CONFIG_FILE, SKILL_DIR, reportPath } from "./run/paths.mjs";
 import { startStage } from "./run/start.mjs";
 import { workersOfRun } from "./run/workers.mjs";
 
@@ -32,10 +32,7 @@ const COMMANDS = {
     const text = formatChecks(checks);
     return checks.some((check) => !check.ok) ? fail(text) : text;
   }],
-  new: [1, ([id, kind]) => {
-    const effective = createRun(root, id, kind);
-    return `run ${id} (${effective}) created; temp: ${runTempDir(id)}`;
-  }],
+  new: [1, ([id, kind]) => beginRun(root, id, kind)],
   start: [3, ([id, stage, taskFile], flags) => {
     const result = startStage({ root, id, stage, taskFile, config: config(), userApproved: flags["user-approved"] });
     return result.ok ? result.output : fail(result.output);

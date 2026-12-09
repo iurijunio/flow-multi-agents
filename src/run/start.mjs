@@ -5,14 +5,15 @@ import { findDispatchId, summarizeReceipt } from "./receipt.mjs";
 import { specPath } from "./paths.mjs";
 import { remembersStanding, reusableDispatch } from "./sessions.mjs";
 import { clearStandingSession, readStandingDispatch, writeStandingDispatch } from "./standing-session.mjs";
+import { columnForStage, setColumn } from "./board.mjs";
 import { buildSpec } from "./spec.mjs";
 import { STAGES, stageRefusal } from "./stages.mjs";
 import { readState, recordStage, writeState } from "./state.mjs";
 
-export function workerStartArgs({ agent, model }, specFile) {
+export function workerStartArgs({ agent, model }, specFile, worktree = "current") {
   return [
     "orchestration", "worker-start", "--json", "--keep-open",
-    "--environment", "local", "--worktree", "current",
+    "--environment", "local", "--worktree", worktree,
     "--agent", agent, "--model", model, "--spec-file", specFile,
   ];
 }
@@ -24,7 +25,7 @@ export function sendArgs(dispatchId, stage, specFile) {
 function launch({ root, state, stage, role, specFile }) {
   const reuse = reusableDispatch(state, stage, readStandingDispatch(root));
   if (reuse) return { ...run("orca", sendArgs(reuse, stage, specFile), { cwd: root }), dispatchId: reuse, reused: true };
-  const result = run("orca", workerStartArgs(role, specFile), { cwd: root, timeoutMs: 300_000 });
+  const result = run("orca", workerStartArgs(role, specFile, state.worktree?.selector), { cwd: root, timeoutMs: 300_000 });
   return { ...result, dispatchId: findDispatchId(result.output) };
 }
 
@@ -42,7 +43,8 @@ export function startStage({ root, id, stage, taskFile, config, userApproved }) 
     return { ok: false, output: `${tail(result.output)}\nworker started but its dispatch id was not found; ask the user.` };
   }
   if (result.ok && remembersStanding(state, stage)) writeStandingDispatch(root, result.dispatchId);
-  return { ok: result.ok, output: `${summarizeReceipt(result.output)}\n${adviceFor(result, state, root)}` };
+  const board = result.ok ? moveBoard(root, state, stage) : "";
+  return { ok: result.ok, output: [summarizeReceipt(result.output), board, adviceFor(result, state, root)].filter(Boolean).join("\n") };
 }
 
 function adviceFor(result, state, root) {
@@ -52,4 +54,9 @@ function adviceFor(result, state, root) {
     return "The standing bugfix session did not answer and was cleared. Tell the user.";
   }
   return "Do not retry or work around. Ask the user.";
+}
+
+function moveBoard(root, state, stage) {
+  const column = columnForStage(stage);
+  return state.worktree && column ? setColumn(root, state.worktree.selector, column) : "";
 }

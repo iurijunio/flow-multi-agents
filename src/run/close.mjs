@@ -2,6 +2,7 @@ import { rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { run, tail } from "../proc.mjs";
 import { clearCurrentRun, readCurrentRun } from "./current-run.mjs";
+import { COLUMN, setColumn } from "./board.mjs";
 import { runTempDir } from "./paths.mjs";
 import { releasesStanding } from "./sessions.mjs";
 import { clearStandingSession, readStandingDispatch } from "./standing-session.mjs";
@@ -15,6 +16,8 @@ export function closeRun(root, id) {
   rmSync(runTempDir(id), { recursive: true, force: true });
   const lines = [`removed ${runTempDir(id)}`, "workers stay open until the user says to release them"];
   const note = clearIfActive(root, id);
+  const board = state.worktree ? setColumn(root, state.worktree.selector, COLUMN.done) : "";
+  if (board) lines.push(board);
   if (note) lines.push(note);
   if (strays.length) lines.push(`new in ${tmpdir()} (not deleted, ask the user):`, ...strays.map((name) => `- ${name}`));
   return lines.join("\n");
