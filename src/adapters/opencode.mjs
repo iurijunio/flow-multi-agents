@@ -31,7 +31,7 @@ export const opencode = {
   skillsDir: ".opencode/skills",
   marker: ".opencode/agents/reviewer.md",
   usage: opencodeUsage,
-  probe: ({ model }, token) => ["opencode", ["run", "--archived", "--agent", "reviewer", "--model", model, `Reply with exactly: ${token}`]],
+  probe: ({ model }, token) => ["opencode", ["run", "--standalone", "--archived", "--agent", "reviewer", "--model", model, `Reply with exactly: ${token}`]],
   render({ role, roleConfig, body, template }) {
     const agent = template("adapters/opencode-reviewer.md", {
       reviewerModel: roleConfig.model, shellRules: shellRules(), skillRules: skillRules(role, roleConfig), roleBody: body.trim(),
