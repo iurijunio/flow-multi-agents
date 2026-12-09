@@ -3,7 +3,7 @@ import { FLOW_DIR, LIB_DIR } from "../run/paths.mjs";
 import { claudeUsage } from "../telemetry/claude.mjs";
 
 const HOOK_SCRIPT = "adapters/claude-hook.mjs";
-const HOOK_MATCHER = "Bash|PowerShell|Edit|Write";
+const HOOK_MATCHER = "Bash|PowerShell|Edit|Write|Read";
 
 export function withFlowHook(settings) {
   const command = `node "$CLAUDE_PROJECT_DIR/${FLOW_DIR}/${LIB_DIR}/${HOOK_SCRIPT}"`;

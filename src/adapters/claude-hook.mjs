@@ -1,9 +1,9 @@
 // Claude Code PreToolUse hook.
 import { readFileSync } from "node:fs";
-import { checkCoordinatorCommand, checkWritePath } from "../guard/rules.mjs";
+import { checkCoordinatorCommand, checkSecretPath, checkWritePath } from "../guard/rules.mjs";
 
 const { tool_input: input = {} } = JSON.parse(readFileSync(0, "utf8"));
-const verdict = input.command ? checkCoordinatorCommand(input.command) : checkWritePath(input.file_path ?? "");
+const verdict = input.command ? checkCoordinatorCommand(input.command) : checkSecretPath(input.file_path ?? "", "ask") ?? checkWritePath(input.file_path ?? "");
 
 if (verdict) {
   console.log(

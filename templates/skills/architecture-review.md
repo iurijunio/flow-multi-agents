@@ -27,7 +27,9 @@ defines BLOCKING, MINOR and SUGGEST.
      main path; it needs its own try with a `swallow:` reason.
    - Tests: for each new rule, would a test fail if you broke it? A test that only runs the code or
      asserts what was just set proves nothing; name the missing case.
-4. **Confirm.** Open the exact lines for each finding. Drop anything you cannot point at.
+4. **Confirm.** Open the exact lines for each finding. Separate fact (a `file:line` or a command
+   output) from inference, and mark inferences. Drop anything you cannot point at. Do not report a
+   style preference the standard does not require.
 5. **Classify.**
    - BLOCKING: breaks a numeric limit, a layer or contract rule, the task's requirement, or adds an
      unrequested stack.

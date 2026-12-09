@@ -34,9 +34,12 @@ fighting a worker launch).
 | One fix round wasted on loose fixes | `fix-from-review` skill | skill |
 | `pass` claimed without running anything | `EVIDENCE` line in the report; `report` warns when a pass has none | code, text |
 | Research done by the coordinator on the expensive model | optional `researcher` role: Claude subagent on a cheap model (`.claude/agents/researcher.md`), `research` skill, output in `docs/research/` | config, skill |
+| Agents could read secrets (`.env`); found by comparing with OpenCode's default permissions | `src/guard/secret-files.mjs`: workers denied (Pi extension, OpenCode `read` permissions, shell commands), coordinator asked (Claude hook now also matches `Read`) | code, hook, permissions |
+| OpenCode probe: new project agent "not found" through the background service | probe runs `--standalone` | code |
 | Coordinator rules loaded every session though used once | learning and memory moved to `promote-improvement` and `curate-memory` skills read after `close` | skills |
 
 ## Not solved or not yet verified
+- Secret-file guard reads file names only: a search tool pointed at a folder, or a program that loads `.env` itself, is not covered. Shell `rm -rf` in Pi is not blocked (decision, 2026-12-09).
 - The `researcher` limit "write only `docs/research/`" is text; the Claude hook is not known to tell a subagent call from the coordinator's. Verify the hook input before making it code.
 - The Claude `researcher` runs as a subagent inside the coordinator's session, so `tokens` counts it under the coordinator; its model is only visible in the session files.
 - Preflight calls each CLI directly, not through Orca: the OpenCode `--prompt` launch problem needs a

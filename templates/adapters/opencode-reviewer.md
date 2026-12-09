@@ -7,6 +7,7 @@ permissions:
   - { action: edit, resource: ".flow/runs/*", effect: allow }
   - { action: subagent, resource: "*", effect: deny }
   - { action: question, resource: "*", effect: deny }
+{{secretRules}}
 {{skillRules}}
   - { action: shell, resource: "*", effect: deny }
 {{shellRules}}

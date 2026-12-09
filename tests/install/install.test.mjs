@@ -33,6 +33,8 @@ test("install generates files, keeps existing ones, hooks once, one AGENTS.md bl
     assert.match(read(target, ".flow/skills/research.md"), /# Research/);
     const reviewer = read(target, ".opencode/agents/reviewer.md");
     assert.ok(reportPath(target, "x", "review").replaceAll("\\", "/").includes("/.flow/runs/"));
+    assert.match(reviewer, /read, resource: "\*\.env", effect: deny/);
+    assert.match(reviewer, /read, resource: "\*\.env\.example", effect: allow/);
     assert.match(reviewer, /skill, resource: "\*", effect: deny/);
     assert.match(reviewer, /skill, resource: "caveman", effect: allow/);
     assert.match(reviewer, /resource: "\.flow\/runs\/\*", effect: allow/); // reviewer may write reports

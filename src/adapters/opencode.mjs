@@ -1,5 +1,6 @@
 // OpenCode as a worker: an agent file with permissions (allow or deny, never ask), default agent, skills.
 import { BROWSER_COMMANDS } from "../guard/browser-commands.mjs";
+import { SECRET_ALLOW_GLOBS, SECRET_DENY_GLOBS } from "../guard/secret-files.mjs";
 import { PROVIDER_MODEL } from "./model-format.mjs";
 import { ROLE_SKILLS } from "../roles/roles.mjs";
 import { FLOW_CLI } from "../run/paths.mjs";
@@ -15,6 +16,10 @@ const REVIEWER_COMMANDS = [
 const shellRules = () => REVIEWER_COMMANDS.flatMap((command) => [command, `snip ${command}`])
   .map((resource) => `  - { action: shell, resource: "${resource}", effect: allow }`)
   .join("\n");
+
+// Last match wins: deny the secret files, then allow their committed samples.
+const secretRules = () => [...SECRET_DENY_GLOBS.map((g) => [g, "deny"]), ...SECRET_ALLOW_GLOBS.map((g) => [g, "allow"])]
+  .map(([resource, effect]) => `  - { action: read, resource: "${resource}", effect: ${effect} }`).join("\n");
 
 // Last match wins: deny every skill, then allow the role's own and the listed global ones.
 function skillRules(role, roleConfig) {
@@ -34,7 +39,7 @@ export const opencode = {
   probe: ({ model }, token) => ["opencode", ["run", "--standalone", "--archived", "--agent", "reviewer", "--model", model, `Reply with exactly: ${token}`]],
   render({ role, roleConfig, body, template }) {
     const agent = template("adapters/opencode-reviewer.md", {
-      reviewerModel: roleConfig.model, shellRules: shellRules(), skillRules: skillRules(role, roleConfig), roleBody: body.trim(),
+      reviewerModel: roleConfig.model, shellRules: shellRules(), secretRules: secretRules(), skillRules: skillRules(role, roleConfig), roleBody: body.trim(),
     });
     const config = { $schema: "https://opencode.ai/config.json", default_agent: "reviewer", model: roleConfig.model };
     return { files: { ".opencode/agents/reviewer.md": agent, "opencode.json": `${JSON.stringify(config, null, 2)}\n` }, merges: {} };
