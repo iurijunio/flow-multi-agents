@@ -1,0 +1,55 @@
+// The only way work reaches a worker: one attempt, fixed model, always kept open for the user.
+import { readFileSync, writeFileSync } from "node:fs";
+import { run, tail } from "../proc.mjs";
+import { findDispatchId, summarizeReceipt } from "./receipt.mjs";
+import { specPath } from "./paths.mjs";
+import { remembersStanding, reusableDispatch } from "./sessions.mjs";
+import { clearStandingSession, readStandingDispatch, writeStandingDispatch } from "./standing-session.mjs";
+import { buildSpec } from "./spec.mjs";
+import { STAGES, stageRefusal } from "./stages.mjs";
+import { readState, recordStage, writeState } from "./state.mjs";
+
+export function workerStartArgs({ agent, model }, specFile) {
+  return [
+    "orchestration", "worker-start", "--json", "--keep-open",
+    "--environment", "local", "--worktree", "current",
+    "--agent", agent, "--model", model, "--spec-file", specFile,
+  ];
+}
+
+export function sendArgs(dispatchId, stage, specFile) {
+  return ["orchestration", "send", "--to", `dispatch:${dispatchId}`, "--subject", stage, "--body-file", specFile];
+}
+
+function launch({ root, state, stage, role, specFile }) {
+  const reuse = reusableDispatch(state, stage, readStandingDispatch(root));
+  if (reuse) return { ...run("orca", sendArgs(reuse, stage, specFile), { cwd: root }), dispatchId: reuse, reused: true };
+  const result = run("orca", workerStartArgs(role, specFile), { cwd: root, timeoutMs: 300_000 });
+  return { ...result, dispatchId: findDispatchId(result.output) };
+}
+
+export function startStage({ root, id, stage, taskFile, config, userApproved }) {
+  const state = readState(root, id);
+  const refusal = stageRefusal(state.stages, stage, userApproved);
+  if (refusal) return { ok: false, output: refusal };
+
+  const specFile = specPath(root, id, stage);
+  writeFileSync(specFile, buildSpec(root, id, stage, readFileSync(taskFile, "utf8")));
+  const result = launch({ root, state, stage, role: config.roles[STAGES[stage].role], specFile });
+
+  writeState(root, id, recordStage(state, { stage, started: result.ok, dispatchId: result.dispatchId }));
+  if (result.ok && !result.dispatchId) {
+    return { ok: false, output: `${tail(result.output)}\nworker started but its dispatch id was not found; ask the user.` };
+  }
+  if (result.ok && remembersStanding(state, stage)) writeStandingDispatch(root, result.dispatchId);
+  return { ok: result.ok, output: `${summarizeReceipt(result.output)}\n${adviceFor(result, state, root)}` };
+}
+
+function adviceFor(result, state, root) {
+  if (result.ok) return "End your turn; Orca wakes you.";
+  if (result.reused && state.kind === "bugfix") {
+    clearStandingSession(root); // its tab is gone: the next bugfix starts a fresh session
+    return "The standing bugfix session did not answer and was cleared. Tell the user.";
+  }
+  return "Do not retry or work around. Ask the user.";
+}

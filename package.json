@@ -1,0 +1,9 @@
+{
+  "name": "flow-multi-agents",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Minimal, token-frugal harness for Orca orchestration (Claude coordinator, Pi implementer, OpenCode reviewer)",
+  "engines": { "node": ">=22" },
+  "scripts": { "test": "node --test \"tests/**/*.test.mjs\"" }
+}

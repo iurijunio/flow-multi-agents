@@ -1,0 +1,42 @@
+# Observed failures and their countermeasures
+
+Source: portfolio-lab retrospective, 2026-12-07 (21.4M tokens; 65% of coordinator spend was
+fighting a worker launch).
+
+| Failure | Countermeasure | Enforced by |
+|---|---|---|
+| Too much coordinator output | three speaking moments; `report` and tailed CLI output | code (output), text (speech) |
+| Unavailable model or no credits | `preflight` | code |
+| Serial launch retries | one attempt per stage | code, hook |
+| Costly back-and-forth | implement, review, one fix; size rule | code (rounds), text (size) |
+| Overlapping roles | one role per agent; reviewer is the default OpenCode agent | permissions, Pi extension |
+| Unsupervised terminal | manual terminal/dispatch asks the user | hook |
+| Temp leftovers | worker `TEMP` points to the run folder via `current-run.json` (Pi); `close` removes it, clears the run and lists new entries in the system temp | code, Pi extension |
+| Workers closed before the user looked | every worker is `--keep-open`; `release` only on the user's word | code |
+| Reviewer could write | edit and shell deny by default | permissions |
+| Silent permission prompt | reviewer rules are allow or deny, never ask | permissions |
+| Global config edited mid-task | writes to global agent config ask the user | hook, Pi extension |
+| Specs and reports lost in temp | kept in `.flow/runs/<run>/` | code |
+| No code standard for the implementer | language-neutral core in `.flow/code-standards.md`; `check` enforces file size and project commands; agents recommend project tooling via `SUGGEST:` | code, text |
+| Context reloaded on every fix | feature: one implementer session per run, fix goes to it; bugfix: one standing session | code |
+
+## Not solved or not yet verified
+- Preflight calls each CLI directly, not through Orca: the OpenCode `--prompt` launch problem needs a
+  real `worker-start` to be confirmed fixed.
+- Dispatch id is read from `worker-start --json` output by pattern; the real shape is unverified.
+- OpenCode has no `TEMP` redirect yet; leftovers are only detected by `close`.
+- `check` covers file size and the commands in `checks`; function size and the rest depend on a project
+  linter that an agent recommends and the user approves.
+- The report format has no version: workers write it as text and a strict version line would break on
+  slips. The parser rejects only a missing verdict.
+- Global instructions (caveman, plugins, `~/.claude/CLAUDE.md`) still load; projects only override.
+
+## Known gaps left by decision (architecture review, 2026-12-09)
+- Folder layout: `src/config.mjs` and `src/proc.mjs` sit at the root of `src/`; `src/run/` mixes policy,
+  file contracts and edge code. Split when a file next changes.
+- Templates repeat a few `.flow` paths (`.flow/runs/*`, `.flow/code-standards.md`); a test guards the
+  reviewer permission against `reportPath`.
+- Untested: `startStage` (no-dispatch-id path), `render`, `spec`, `tempwatch`, `quote`.
+- `.flow/config.json` is written by the installer, not by `config.mjs`; `checks` and `limits` are not validated.
+- `templates/code-standards.md` was derived by hand from `~/.claude/standards/code-standards.md`
+  (2026-12-09); reconcile when the global one changes.
