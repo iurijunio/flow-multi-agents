@@ -18,5 +18,5 @@ Only the reviewer tests in the browser. Skip this skill when the change has no U
 6. **Check health:** `console --limit 50` and `network --limit 50`; a console error or failed request
    on the changed path is BLOCKING.
 7. **Evidence:** one `screenshot` of the final state saved in the run temp folder; cite its path.
-8. **Clean up:** `orca tab close --index <n>`, stop the server process you started, delete temp
-   files you created. Then use the `finish-task` skill.
+8. **Clean up:** close the tab you created (`orca tab list`, then `orca tab close --index <n>`),
+   stop the server process you started, delete temp files you created.

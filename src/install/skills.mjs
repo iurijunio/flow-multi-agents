@@ -4,7 +4,6 @@ const OPENCODE = ".opencode/skills";
 
 export const SKILLS = {
   "surgical-change": [PI],
-  "finish-task": [PI, OPENCODE],
   "architecture-review": [OPENCODE],
   "browser-test": [OPENCODE],
 };

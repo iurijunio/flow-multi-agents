@@ -5,7 +5,8 @@ description: Review a delivery's diff against the code standard (size, layers, c
 
 # Architecture review
 
-Standard: `.flow/code-standards.md`. Read it once; do not restate it.
+Standard: `.flow/code-standards.md`. Read it once; do not restate it. This skill is the only place that
+defines BLOCKING, MINOR and SUGGEST.
 
 1. **Scope.** List changed files: `git status --short`. Review only those and what they import.
 2. **Mechanical.** Run `{{flowCli}} check`. Whatever it lists is BLOCKING. Do not re-measure sizes by hand.
@@ -25,4 +26,4 @@ Standard: `.flow/code-standards.md`. Read it once; do not restate it.
    - SUGGEST: missing automation (linter, tests, CI, script) with the tool you would pick, or a
      harness rule that should be code.
 6. **Write** each item as `file:line - problem; fix`. One line each; the fix names where to move,
-   how to split or what to rename. Then use the `finish-task` skill.
+   how to split or what to rename.

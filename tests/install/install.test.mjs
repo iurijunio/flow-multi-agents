@@ -17,7 +17,7 @@ test("install generates files, keeps existing ones, hooks once", () => {
     install(source, target);
     const settings = JSON.parse(readFileSync(join(target, ".claude/settings.json"), "utf8"));
     assert.equal(settings.hooks.PreToolUse.length, 1);
-    for (const file of [".opencode/agents/reviewer.md", ".claude/skills/flow/SKILL.md", ".claude/rules/flow.md", ".pi/APPEND_SYSTEM.md", ".pi/skills/finish-task/SKILL.md", ".opencode/skills/architecture-review/SKILL.md"]) {
+    for (const file of [".opencode/agents/reviewer.md", ".claude/skills/flow/SKILL.md", ".claude/rules/flow.md", ".pi/APPEND_SYSTEM.md", ".pi/skills/surgical-change/SKILL.md", ".opencode/skills/architecture-review/SKILL.md"]) {
       assert.doesNotMatch(readFileSync(join(target, file), "utf8"), /\{\{/);
     }
     assert.doesNotMatch(readFileSync(join(target, ".flow/code-standards.md"), "utf8"), /ruff|pyproject/);

@@ -29,6 +29,8 @@ test("workers cannot commit or delegate", () => {
 test("workers cannot drive the browser, but may read its config", () => {
   assert.ok(checkWorkerCommand("orca screenshot --url http://localhost"));
   assert.ok(checkWorkerCommand("npx playwright test"));
+  assert.ok(checkWorkerCommand("orca eval --page p --expression 1"));
+  assert.equal(checkWorkerCommand("orca orchestration check --run r"), null);
   assert.equal(checkWorkerCommand("cat playwright.config.ts"), null);
 });
 

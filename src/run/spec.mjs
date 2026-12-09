@@ -6,7 +6,8 @@ export function buildSpec(root, id, stage, task) {
   return `${task.trim()}
 
 ## Obligations
-- Follow ${FLOW_DIR}/${STANDARDS_FILE}. Before reporting, run \`${FLOW_CLI} check\` and fix what it lists.
+- Follow ${FLOW_DIR}/${STANDARDS_FILE}. Before reporting, run \`${FLOW_CLI} check\`: the implementer fixes what it lists, the reviewer
+  reports it as BLOCKING.
 - Use the project's existing stack and tooling. Do not add a runtime, language, server or dependency
   that the project does not already use; if you think one is needed, put it under SUGGEST and ask.
 - Do not delegate, open subagents, commit or push.
@@ -16,7 +17,8 @@ export function buildSpec(root, id, stage, task) {
 
 ${REPORT_SHAPE}
 
-- Send worker_done with only the verdict and the report path, always with --task-id and --dispatch-id
-  (read them with \`orca orchestration brief --dispatch <id>\` if your prompt does not show them).
+- Then send worker_done once, with the ids from your dispatch prompt (read them with
+  \`orca orchestration brief --dispatch <id>\` if missing), and end your turn without a chat summary:
+  orca orchestration send --type worker_done --subject "<pass|fail>" --body "<report path>" --task-id <task id> --dispatch-id <dispatch id> --outcome <succeeded|failed>
 `;
 }
