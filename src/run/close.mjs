@@ -16,8 +16,8 @@ export function closeRun(root, id) {
   rmSync(runTempDir(id), { recursive: true, force: true });
   const lines = [`removed ${runTempDir(id)}`, "workers stay open until the user says to release them"];
   const note = clearIfActive(root, id);
-  const board = state.worktree ? setColumn(root, state.worktree.selector, COLUMN.done) : "";
-  if (board) lines.push(board);
+  if (state.worktree) clearCurrentRun(state.worktree.path); // the marker copy begin wrote there
+  lines.push(...boardLines(root, state));
   if (note) lines.push(note);
   if (strays.length) lines.push(`new in ${tmpdir()} (not deleted, ask the user):`, ...strays.map((name) => `- ${name}`));
   return lines.join("\n");
@@ -45,4 +45,11 @@ export function releaseRun(root, id) {
   });
   if (releasesStanding(readStandingDispatch(root), released)) clearStandingSession(root);
   return lines.join("\n") || "no workers in this run";
+}
+
+// Done only when a review ran; an abandoned run keeps its column and says so.
+function boardLines(root, state) {
+  if (!state.worktree) return [];
+  if (!state.stages.some((entry) => entry.stage === "review" && entry.started)) return ["board: no review ran, card left where it is"];
+  return [setColumn(root, state.worktree.selector, COLUMN.done)].filter(Boolean);
 }

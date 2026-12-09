@@ -9,6 +9,10 @@ export function readState(root, id) {
   if (!KINDS.includes(state.kind) || !Array.isArray(state.stages) || !Array.isArray(state.tempBefore)) {
     throw new Error(`corrupted state for run ${id}`);
   }
+  const { worktree } = state;
+  if (worktree && (typeof worktree.path !== "string" || typeof worktree.selector !== "string")) {
+    throw new Error(`corrupted worktree in state of run ${id}`);
+  }
   return state;
 }
 
@@ -19,3 +23,5 @@ export const newState = (kind, tempBefore) => ({ kind, stages: [], tempBefore })
 export function recordStage(state, { stage, started, dispatchId }) {
   return { ...state, stages: [...state.stages, { stage, started, dispatchId }] };
 }
+
+export const withWorktree = (state, { path, selector }) => ({ ...state, worktree: { path, selector } });

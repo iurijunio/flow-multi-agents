@@ -2,17 +2,29 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { run, tail } from "../proc.mjs";
-import { FLOW_CLI, FLOW_DIR, LIB_DIR } from "./paths.mjs";
+import { CONFIG_FILE, FLOW_CLI, FLOW_DIR, LIB_DIR, STANDARDS_FILE } from "./paths.mjs";
 
-const REQUIRED = [join(FLOW_DIR, LIB_DIR, "cli.mjs"), join(".pi", "extensions", "flow-guard.ts")];
+const REQUIRED = [
+  join(FLOW_DIR, LIB_DIR, "cli.mjs"), join(FLOW_DIR, CONFIG_FILE), join(FLOW_DIR, STANDARDS_FILE), join(FLOW_DIR, ".gitignore"),
+  join(".pi", "extensions", "flow-guard.ts"),
+];
 
 /** Returns { path, selector } of the new worktree. */
 export function createFeatureWorktree(root, id) {
   const result = run("orca", ["worktree", "create", "--name", id, "--branch", `feature/${id}`, "--no-parent", "--json"], { cwd: root, timeoutMs: 300_000 });
   if (!result.ok) throw new Error(`worktree create failed: ${tail(result.output, 3)}`);
-  const path = JSON.parse(result.stdout).result?.worktree?.path;
-  if (!path) throw new Error("worktree create returned no path");
+  const path = parseWorktreePath(result.stdout);
+  if (!path) throw new Error(`worktree/branch feature/${id} may exist but its path was not readable; remove it with: orca worktree rm --worktree name:${id} --force --delete-branch`);
   return { path, selector: `path:${path}` };
+}
+
+/** Path of the worktree in the `worktree create --json` output, or null. */
+export function parseWorktreePath(stdout) {
+  try {
+    return JSON.parse(stdout).result?.worktree?.path ?? null;
+  } catch {
+    return null; // swallow: unreadable output, the caller reports it
+  }
 }
 
 /** Removes a worktree this harness just created and that holds no work. */

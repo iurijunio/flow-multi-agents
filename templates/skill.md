@@ -7,7 +7,7 @@ description: Coordinate a delivery with Orca workers (Pi implements, OpenCode re
 
 Rules (size, roles, failures, output) are in `{{rulesFile}}`. One run is active at a time.
 
-0. Spec first. New project: `{{flowCli}} docs-init`, then fill `docs/prd.md` and
+0. Spec first. Commit docs/ before `new`: the feature worktree starts from the last commit. New project: `{{flowCli}} docs-init`, then fill `docs/prd.md` and
    `docs/constitution.md` with the user (the user approves both). Each feature:
    `{{flowCli}} feature <slug>`, fill `spec.md` (user approves), then `plan.md`, then one file per
    subtask with `{{flowCli}} task <feature-id> <slug>`. Task files are the `<task-file>` of `start`.
@@ -21,8 +21,11 @@ Rules (size, roles, failures, output) are in `{{rulesFile}}`. One run is active 
 5. On worker_done: write `.flow/runs/<run>/review-task.md`, `start <run> review <task-file>`, end your turn.
 6. `{{flowCli}} report <run> review`. Blocking items: one `fix` stage (it goes to the
    same implementer session). No blocking: skip.
-7. After a fix, run the done-when check yourself. No second review. Minor items are only listed.
-8. `{{flowCli}} close <run>`. Tell the user what it lists as left in the temp folder, and relay each
+7. After a fix, run the done-when check yourself, with cwd in the feature worktree that `new`
+   printed (`{{flowCli}} check` too). No second review. Minor items are only listed.
+8. `{{flowCli}} close <run>` (it moves the card to Done when a review ran). Tell the user what it lists as left in the temp folder, and relay each
    `suggest:` line from the reports, one line each. Do not implement them without approval.
 9. Worker tabs stay open so the user can inspect them. Only when the user says to close them:
    `{{flowCli}} release <run>`.
+10. Branch `feature/<run>` and its worktree stay until the user decides: ask whether to merge and
+    remove them (`orca worktree rm --worktree name:<run>`). Never merge on your own.
