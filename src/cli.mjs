@@ -5,12 +5,16 @@ import { initDocs, listFeatures, newFeature, newTask } from "./docs/scaffold.mjs
 import { harvestSuggestions } from "./learn/harvest.mjs";
 import { learnReport } from "./learn/learn.mjs";
 import { record, resolveItem } from "./learn/ledger.mjs";
+import { tokensReport } from "./telemetry/report.mjs";
+import { readState } from "./run/state.mjs";
 import { runChecks } from "./check/check.mjs";
 import { readConfig } from "./config.mjs";
 import { formatChecks, preflight } from "./preflight/preflight.mjs";
 import { readReport, summarize } from "./report/report.mjs";
 import { closeRun, releaseRun } from "./run/close.mjs";
 import { readCurrentRun } from "./run/current-run.mjs";
+import { remember } from "./docs/memory.mjs";
+import { writeHandoff } from "./run/handoff.mjs";
 import { beginRun } from "./run/begin.mjs";
 import { CONFIG_FILE, SKILL_DIR, reportPath } from "./run/paths.mjs";
 import { startStage } from "./run/start.mjs";
@@ -60,6 +64,7 @@ const COMMANDS = {
   features: [0, () => listFeatures(root)],
   report: [2, report],
   note: [3, ([agent, kind, ...words]) => `note ${record(root, { agent, kind, text: words.join(" "), run: currentRunId() ?? "none" })}`],
+  tokens: [1, ([id]) => tokensReport(root, readState(root, id), config())],
   learn: [0, () => learnReport(root)],
   resolve: [3, ([agent, id, status, form]) => {
     resolveItem(root, { agent, id, status, form });
@@ -70,7 +75,8 @@ const COMMANDS = {
     return problems.length ? fail(problems.join("\n")) : "check ok";
   }],
   workers: [1, ([id]) => workersOfRun(root, id)],
-  close: [1, ([id]) => closeRun(root, id)],
+  close: [1, ([id]) => `${closeRun(root, id)}\n${writeHandoff(root, id)}`],
+  remember: [2, ([kind, ...words]) => `added ${remember(root, kind, words.join(" "))}`],
   release: [1, ([id]) => releaseRun(root, id)],
 };
 

@@ -18,7 +18,7 @@ export function readState(root, id) {
 
 export const writeState = (root, id, state) => writeVersioned(statePath(root, id), state);
 
-export const newState = (kind, tempBefore) => ({ kind, stages: [], tempBefore });
+export const newState = (kind, tempBefore) => ({ kind, stages: [], tempBefore, startedAt: Date.now() });
 
 export function recordStage(state, { stage, started, dispatchId }) {
   return { ...state, stages: [...state.stages, { stage, started, dispatchId }] };

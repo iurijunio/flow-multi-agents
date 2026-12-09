@@ -1,9 +1,12 @@
 // Which skill templates go to which agent (Pi, OpenCode). One template, generated copies.
 const PI = ".pi/skills";
 const OPENCODE = ".opencode/skills";
+const CLAUDE = ".claude/skills";
 
 export const SKILLS = {
   "surgical-change": [PI],
+  ponytail: [PI],
+  humanize: [CLAUDE],
   "architecture-review": [OPENCODE],
   "browser-test": [OPENCODE],
 };

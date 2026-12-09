@@ -13,7 +13,7 @@ function project() {
 
 test("initDocs creates the PRD and constitution once", () => {
   const root = project();
-  assert.equal(initDocs(root).length, 2);
+  assert.equal(initDocs(root).length, 3);
   assert.equal(initDocs(root).length, 0);
 });
 
@@ -34,4 +34,20 @@ test("rejects bad names, duplicates and unknown features", () => {
   assert.throws(() => newFeature(root, "login"), /exists/);
   assert.throws(() => newTask(root, "009-nope", "x"), /unknown feature/);
   assert.throws(() => newTask(root, "../x", "x"), /invalid feature id/);
+});
+
+import { readFileSync } from "node:fs";
+import { remember } from "../../src/docs/memory.mjs";
+
+test("remember adds a line under its heading and refuses past the cap", () => {
+  const root = project();
+  initDocs(root);
+  remember(root, "decision", "Use  SQLite.");
+  remember(root, "lesson", "Run check before review.");
+  const text = readFileSync(join(root, "docs", "memory.md"), "utf8");
+  assert.ok(text.indexOf("- Use SQLite.") < text.indexOf("## Lessons"));
+  assert.ok(text.trimEnd().endsWith("- Run check before review."));
+  assert.throws(() => remember(root, "other", "x"), /kind must be/);
+  for (let i = 0; i < 40; i += 1) try { remember(root, "lesson", `l${i}`); } catch { break; } // swallow: filling up to the cap
+  assert.throws(() => remember(root, "lesson", "one more"), /is full/);
 });

@@ -23,7 +23,7 @@ const nextNumber = (names) => String(names.reduce((max, name) => Math.max(max, p
 
 export function initDocs(root) {
   const created = [];
-  for (const [file, template] of [["prd.md", "prd.md"], ["constitution.md", "constitution.md"]]) {
+  for (const [file, template] of ["prd.md", "constitution.md", "memory.md"].map((name) => [name, name])) {
     if (writeFromTemplate(root, join(root, DOCS_DIR, file), template)) created.push(`${DOCS_DIR}/${file}`);
   }
   return created;

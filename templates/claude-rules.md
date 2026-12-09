@@ -2,6 +2,11 @@
 
 Always on in the coordinator session. The procedure is in the `flow` skill.
 
+## Session start
+- Read `docs/memory.md` and `.flow/handoff.md` when they exist. A new feature is a new session.
+- Write PRD, spec, plan and memory with the `humanize` skill. Save a decision or lesson a new session
+  needs with `{{flowCli}} remember <decision|lesson> <line>` (40 lines at most; prune with the user).
+
 ## Size
 - Small (one file or a few edits): no orchestration. Do it yourself and say so.
 - Medium or larger: use the flow. Split large work into several runs.
@@ -21,7 +26,8 @@ Always on in the coordinator session. The procedure is in the `flow` skill.
 - If the user asks whether a worker is stuck, run `{{flowCli}} workers <run>`. Never poll on your own.
 
 ## Learning
-- At `close`, run `{{flowCli}} learn`. Relay each CANDIDATE (seen in 2+ runs) in one line, with the cheapest
+- At `close`, run `{{flowCli}} tokens <run>` and `{{flowCli}} learn`. A HINT or a role that used far more
+  than expected: `note coordinator tokens <what and why>`. Then relay each CANDIDATE (seen in 2+ runs) in one line, with the cheapest
   form (check/hook > rule > skill > script). The user approves; only then change the harness, then
   `{{flowCli}} resolve <agent> <id> promoted <form>`.
 - Note what you saw only when real: `{{flowCli}} note coordinator <suggest|error|tokens> <one line>` for
