@@ -35,6 +35,9 @@ function writeNew(path, content, skipped) {
   writeFileSync(path, content);
 }
 
+const copyDocTemplates = (source, target) =>
+  cpSync(join(source, "templates", "docs"), join(target, FLOW_DIR, "templates"), { recursive: true });
+
 function mergeClaudeSettings(target) {
   const path = join(target, ".claude", "settings.json");
   const current = existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : {};
@@ -47,6 +50,7 @@ export function install(source, target) {
   const config = readConfig(join(source, "harness.config.json"));
   const skipped = [];
   cpSync(join(source, "src"), join(target, FLOW_DIR, LIB_DIR), { recursive: true });
+  copyDocTemplates(source, target);
   for (const [file, content] of Object.entries(plannedFiles(source, config))) {
     writeNew(join(target, file), content, skipped);
   }

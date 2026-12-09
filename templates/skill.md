@@ -7,10 +7,15 @@ description: Coordinate a delivery with Orca workers (Pi implements, OpenCode re
 
 Rules (size, roles, failures, output) are in `{{rulesFile}}`. One run is active at a time.
 
+0. Spec first. New project: `{{flowCli}} docs-init`, then fill `docs/prd.md` and
+   `docs/constitution.md` with the user (the user approves both). Each feature:
+   `{{flowCli}} feature <slug>`, fill `spec.md` (user approves), then `plan.md`, then one file per
+   subtask with `{{flowCli}} task <feature-id> <slug>`. Task files are the `<task-file>` of `start`.
+   `{{flowCli}} features` lists progress.
 1. `{{flowCli}} preflight` - any FAIL: stop and ask the user.
 2. `{{flowCli}} new <run> [feature|bugfix]`. A feature gets its own implementer session;
    all bugfix runs share one standing implementer session.
-3. Write the task (goal, files, limits, done-when) to `.flow/runs/<run>/implement-task.md`.
+3. Use the subtask file from the plan (goal, files, limits, done-when) as the task.
 4. `{{flowCli}} start <run> implement <task-file>`, then end your turn.
 5. On worker_done: write `review-task.md`, `start <run> review <task-file>`, end your turn.
 6. `{{flowCli}} report <run> review`. Blocking items: one `fix` stage (it goes to the

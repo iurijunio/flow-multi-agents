@@ -1,6 +1,7 @@
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
+import { initDocs, listFeatures, newFeature, newTask } from "./docs/scaffold.mjs";
 import { runChecks } from "./check/check.mjs";
 import { readConfig } from "./config.mjs";
 import { formatChecks, preflight } from "./preflight/preflight.mjs";
@@ -39,6 +40,10 @@ const COMMANDS = {
     const result = startStage({ root, id, stage, taskFile, config: config(), userApproved: flags["user-approved"] });
     return result.ok ? result.output : fail(result.output);
   }],
+  "docs-init": [0, () => initDocs(root).join("\n") || "docs already exist"],
+  feature: [1, ([slug]) => `created docs/features/${newFeature(root, slug)}`],
+  task: [2, ([feature, slug]) => `created ${newTask(root, feature, slug)}`],
+  features: [0, () => listFeatures(root)],
   report: [2, report],
   check: [0, () => {
     const problems = runChecks(root, config());

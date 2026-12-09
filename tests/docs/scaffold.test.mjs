@@ -1,0 +1,36 @@
+import assert from "node:assert/strict";
+import { cpSync, existsSync, mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+import { initDocs, listFeatures, newFeature, newTask } from "../../src/docs/scaffold.mjs";
+
+function project() {
+  const root = mkdtempSync(join(tmpdir(), "scaffold-"));
+  cpSync("templates/docs", join(root, ".flow", "templates"), { recursive: true });
+  return root;
+}
+
+test("initDocs creates the PRD and constitution once", () => {
+  const root = project();
+  assert.equal(initDocs(root).length, 2);
+  assert.equal(initDocs(root).length, 0);
+});
+
+test("features and tasks are numbered folders and files", () => {
+  const root = project();
+  assert.equal(newFeature(root, "login"), "001-login");
+  assert.equal(newFeature(root, "export"), "002-export");
+  assert.ok(newTask(root, "001-login", "form").endsWith("001-form.md"));
+  assert.ok(newTask(root, "001-login", "api").endsWith("002-api.md"));
+  assert.ok(existsSync(join(root, "docs", "features", "001-login", "plan.md")));
+  assert.match(listFeatures(root), /001-login: spec yes, plan yes, 2 task/);
+});
+
+test("rejects bad names, duplicates and unknown features", () => {
+  const root = project();
+  assert.throws(() => newFeature(root, "Bad Name"), /invalid name/);
+  newFeature(root, "login");
+  assert.throws(() => newFeature(root, "login"), /exists/);
+  assert.throws(() => newTask(root, "009-nope", "x"), /unknown feature/);
+});
