@@ -24,6 +24,8 @@ test("install generates files, keeps existing ones, hooks once", () => {
     const reviewer = readFileSync(join(target, ".opencode/agents/reviewer.md"), "utf8");
     const relative = reportPath(target, "x", "review").slice(target.length + 1).replaceAll("\\", "/");
     assert.ok(relative.startsWith(".flow/runs/"));
+    assert.match(reviewer, /skill, resource: "\*", effect: deny/);
+    assert.match(reviewer, /skill, resource: "caveman", effect: allow/);
     assert.match(reviewer, /resource: "\.flow\/runs\/\*", effect: allow/); // reviewer may write reports
   } finally {
     rmSync(target, { recursive: true, force: true });

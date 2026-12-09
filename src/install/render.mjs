@@ -1,5 +1,6 @@
 // Generates the per-agent files from the single config.
 import { BROWSER_COMMANDS } from "../guard/browser-commands.mjs";
+import { SKILLS } from "./skills.mjs";
 import { REPORT_SHAPE } from "../report/report.mjs";
 import { FLOW_CLI, FLOW_DIR, HOOK_SCRIPT, LIB_DIR, RULES_FILE } from "../run/paths.mjs";
 
@@ -24,8 +25,17 @@ export function renderTemplate(template, variables = {}) {
   });
 }
 
+// Last match wins: deny every skill, then allow the project's own and the listed global ones.
+function skillRules(config) {
+  const own = Object.entries(SKILLS).filter(([, dirs]) => dirs.includes(".opencode/skills")).map(([name]) => name);
+  const allowed = [...own, ...(config.roles.reviewer.globalSkills ?? [])];
+  return ["  - { action: skill, resource: \"*\", effect: deny }"]
+    .concat(allowed.map((name) => `  - { action: skill, resource: "${name}", effect: allow }`))
+    .join("\n");
+}
+
 export const renderReviewer = (template, config) =>
-  renderTemplate(template, { reviewerModel: config.roles.reviewer.model, shellRules: shellRules() });
+  renderTemplate(template, { reviewerModel: config.roles.reviewer.model, shellRules: shellRules(), skillRules: skillRules(config) });
 
 export function opencodeConfig(config) {
   return { $schema: "https://opencode.ai/config.json", default_agent: "reviewer", model: config.roles.reviewer.model };
