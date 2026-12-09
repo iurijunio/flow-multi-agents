@@ -23,8 +23,8 @@ Rules (size, roles, failures, output) are in `{{rulesFile}}`. One run is active 
    same implementer session). No blocking: skip.
 7. After a fix, run the done-when check yourself, with cwd in the feature worktree that `new`
    printed (`{{flowCli}} check` too). No second review. Minor items are only listed.
-8. `{{flowCli}} close <run>` (it moves the card to Done when a review ran). Tell the user what it lists as left in the temp folder, and relay each
-   `suggest:` line from the reports, one line each. Do not implement them without approval.
+8. `{{flowCli}} close <run>` (it moves the card to Done when a review ran). Tell the user what it lists as left in the temp folder, and run `{{flowCli}} learn` and relay each
+   CANDIDATE, one line each. Do not implement them without approval.
 9. Worker tabs stay open so the user can inspect them. Only when the user says to close them:
    `{{flowCli}} release <run>`.
 10. Branch `feature/<run>` and its worktree stay until the user decides: ask whether to merge and

@@ -2,11 +2,15 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { initDocs, listFeatures, newFeature, newTask } from "./docs/scaffold.mjs";
+import { harvestSuggestions } from "./learn/harvest.mjs";
+import { learnReport } from "./learn/learn.mjs";
+import { record, resolve } from "./learn/ledger.mjs";
 import { runChecks } from "./check/check.mjs";
 import { readConfig } from "./config.mjs";
 import { formatChecks, preflight } from "./preflight/preflight.mjs";
 import { readReport, summarize } from "./report/report.mjs";
 import { closeRun, releaseRun } from "./run/close.mjs";
+import { readCurrentRun } from "./run/current-run.mjs";
 import { beginRun } from "./run/begin.mjs";
 import { CONFIG_FILE, SKILL_DIR, reportPath } from "./run/paths.mjs";
 import { startStage } from "./run/start.mjs";
@@ -23,8 +27,12 @@ const fail = (output) => {
 // name -> [required argument count, handler(args, flags)]
 const report = ([id, stage]) => {
   const path = reportPath(root, id, stage);
-  return summarize(readReport(path), path);
+  const parsed = readReport(path);
+  const noted = harvestSuggestions(root, { run: id, stage, report: parsed });
+  return `${summarize(parsed, path)}${noted ? `\n(${noted} improvement note(s) recorded)` : ""}`;
 };
+
+const currentRunId = () => readCurrentRun(root)?.id;
 
 const COMMANDS = {
   preflight: [0, () => {
@@ -42,6 +50,12 @@ const COMMANDS = {
   task: [2, ([feature, slug]) => `created ${newTask(root, feature, slug)}`],
   features: [0, () => listFeatures(root)],
   report: [2, report],
+  note: [3, ([agent, kind, ...words]) => `note ${record(root, { agent, kind, text: words.join(" "), run: currentRunId() ?? "none" })}`],
+  learn: [0, () => learnReport(root)],
+  resolve: [3, ([agent, id, status, form]) => {
+    resolve(root, { agent, id, status, form });
+    return `${id} ${status}`;
+  }],
   check: [0, () => {
     const problems = runChecks(root, config());
     return problems.length ? fail(problems.join("\n")) : "check ok";

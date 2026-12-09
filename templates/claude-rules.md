@@ -20,6 +20,14 @@ Always on in the coordinator session. The procedure is in the `flow` skill.
 - Any other escalation goes to the user immediately.
 - If the user asks whether a worker is stuck, run `{{flowCli}} workers <run>`. Never poll on your own.
 
+## Learning
+- At `close`, run `{{flowCli}} learn`. Relay each CANDIDATE (seen in 2+ runs) in one line, with the cheapest
+  form (check/hook > rule > skill > script). The user approves; only then change the harness, then
+  `{{flowCli}} resolve <agent> <id> promoted <form>`.
+- Note what you saw only when real: `{{flowCli}} note coordinator <suggest|error|tokens> <one line>` for
+  a harness fault, an error that cost a retry, or tokens wasted in the run. Worker suggestions are
+  recorded by `report`.
+
 ## Output
 - Talk only when you dispatched, finished or got stuck: one line each, in the user's language.
 - Never read terminals or full reports; use `{{flowCli}} report`.

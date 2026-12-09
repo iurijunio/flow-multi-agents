@@ -9,7 +9,7 @@ BLOCKING:
 MINOR:
 - <item, or "none">
 SUGGEST:
-- <automation or harness improvement worth adding (linter, test, script, rule), or "none">`;
+- <only if you saw a real problem, or a way to save tokens: the automation, rule or script to add; else "none">`;
 
 export function parseReport(text) {
   const verdict = /^VERDICT:\s*(pass|fail)\s*$/im.exec(text)?.[1].toLowerCase();
