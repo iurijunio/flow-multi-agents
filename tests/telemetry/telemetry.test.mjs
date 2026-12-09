@@ -61,6 +61,6 @@ test("Claude blocks repeating one message count once; broken lines are skipped; 
 
 test("the report says so when a run has no start time, and a failing reader does not stop it", () => {
   assert.match(tokensReport("/r", {}, { roles: {} }), /no start time/);
-  const text = tokensReport("/definitely/not/a/project", { startedAt: 1 }, { roles: { coordinator: { agent: "claude" }, reviewer: { agent: "opencode" } } });
+  const text = tokensReport("/definitely/not/a/project", { startedAt: 1 }, { roles: { coordinator: { agent: "claude" }, implementer: { agent: "pi" }, reviewer: { agent: "opencode" } } });
   assert.match(text, /coordinator/);
 });

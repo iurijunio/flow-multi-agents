@@ -5,7 +5,7 @@ active at a time. Hard guards depend on your tool; where none exists, these rule
 
 ## Session start
 - Read `docs/memory.md` and `.flow/handoff.md` when they exist. A new feature is a new session.
-- Write PRD, spec, plan and memory following `.flow/skills/humanize.md`.
+- Write PRD, spec, plan and memory following `{{neutralSkillsDir}}/humanize.md`.
 
 ## Size
 - Small (one file or a few edits): no orchestration. Do it yourself and say so.

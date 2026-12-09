@@ -7,7 +7,6 @@ export const LIB_DIR = "lib";
 export const RUNS_DIR = "runs";
 export const CONFIG_FILE = "config.json";
 export const STANDARDS_FILE = "code-standards.md";
-export const HOOK_SCRIPT = "guard/claude-hook.mjs";
 export const COORDINATOR_FILE = `${FLOW_DIR}/coordinator.md`;
 export const NEUTRAL_SKILLS_DIR = `${FLOW_DIR}/skills`;
 export const FLOW_CLI = `node ${FLOW_DIR}/${LIB_DIR}/cli.mjs`;

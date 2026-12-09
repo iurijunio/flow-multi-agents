@@ -5,5 +5,4 @@ import { other } from "./other.mjs";
 import { pi } from "./pi.mjs";
 
 export const ADAPTERS = { claude, opencode, other, pi };
-export const ROLES = ["coordinator", "implementer", "reviewer"];
 export const adapterOf = (config, role) => ADAPTERS[config.roles[role].agent];

@@ -1,6 +1,7 @@
 // Any other coordinator: it only gets the AGENTS.md pointer. No hard guard, no token reader.
 export const other = {
   roles: ["coordinator"],
+  generatesFiles: false,
   guard: "none (instructions only; nothing blocks a forbidden command)",
   skillsDir: null,
   marker: null,

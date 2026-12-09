@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { ROLE_SKILLS } from "../../src/install/skills.mjs";
+import { ROLE_SKILLS } from "../../src/roles/roles.mjs";
 
 const mentioned = (file) => [...readFileSync(file, "utf8").matchAll(/`([a-z]+(?:-[a-z]+)+)` skill/g)].map((m) => m[1]);
 

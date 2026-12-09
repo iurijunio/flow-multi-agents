@@ -2,6 +2,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { adapterOf } from "../adapters/index.mjs";
+import { ROLES } from "../roles/roles.mjs";
 import { run, tail } from "../proc.mjs";
 import { CONFIG_FILE, FLOW_CLI, FLOW_DIR, LIB_DIR, STANDARDS_FILE } from "./paths.mjs";
 
@@ -9,7 +10,7 @@ const CORE = [join(FLOW_DIR, LIB_DIR, "cli.mjs"), join(FLOW_DIR, CONFIG_FILE), j
 
 /** Core files plus the file each worker adapter needs in the worktree. */
 export const requiredFiles = (config) => [
-  ...CORE, ...Object.keys(config.roles).map((role) => adapterOf(config, role).marker).filter(Boolean),
+  ...CORE, ...ROLES.map((role) => adapterOf(config, role).marker).filter(Boolean),
 ];
 
 /** Returns { path, selector } of the new worktree. */
@@ -42,4 +43,4 @@ export function missingHarness(worktreePath, config) {
 }
 
 export const harnessAdvice = (missing) =>
-  `the feature worktree lacks ${missing.join(", ")}; commit the harness files (git add .flow .pi .opencode .claude opencode.json) and start again. Check with: ${FLOW_CLI} preflight`;
+  `the feature worktree lacks ${missing.join(", ")}; commit the harness files (git add ${[...new Set(missing.map((file) => file.split(/[\\/]/)[0]))].join(" ")}) and start again. Check with: ${FLOW_CLI} preflight`;

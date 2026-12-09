@@ -1,11 +1,11 @@
 // Copies the harness into a project. Never overwrites a file the project already changed.
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { ROLES, adapterOf } from "../adapters/index.mjs";
+import { adapterOf } from "../adapters/index.mjs";
 import { readConfig } from "../config.mjs";
-import { COORDINATOR_FILE, CONFIG_FILE, FLOW_DIR, GENERATED_IGNORES, LIB_DIR, NEUTRAL_SKILLS_DIR, STANDARDS_FILE, TEMPLATES_DIR } from "../run/paths.mjs";
+import { COORDINATOR_FILE, CONFIG_FILE, FLOW_DIR, GENERATED_IGNORES, LIB_DIR, STANDARDS_FILE, TEMPLATES_DIR } from "../run/paths.mjs";
 import { upsertAgentsBlock } from "./agents-block.mjs";
-import { ROLE_SKILLS, skillFiles } from "./skills.mjs";
+import { ROLES, neutralSkillFiles, skillFiles } from "../roles/roles.mjs";
 import { renderTemplate } from "./template.mjs";
 
 const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
@@ -27,13 +27,15 @@ function plan(source, config) {
     const out = adapter.render({ role, roleConfig: config.roles[role], body, template });
     Object.assign(files, out.files);
     Object.assign(merges, out.merges);
-    const dir = adapter.skillsDir ?? NEUTRAL_SKILLS_DIR;
-    for (const { name, path } of adapter.skillsDir ? skillFiles(role, dir) : (ROLE_SKILLS[role] ?? []).map((n) => ({ name: n, path: `${dir}/${n}.md` }))) {
+    for (const { name, path } of adapter.skillsDir ? skillFiles(role, adapter.skillsDir) : neutralSkillFiles(role)) {
       files[path] = template(`skills/${name}.md`);
     }
   }
   return { files, merges };
 }
+
+/** The first path segment of each generated file ("opencode.json" stays as is). */
+const topFolders = (paths) => [...new Set(paths.map((path) => path.split("/")[0]))].sort();
 
 function writeNew(path, content, skipped) {
   if (existsSync(path)) {
@@ -59,6 +61,6 @@ export function install(source, target) {
   const { files, merges } = plan(source, config);
   for (const [file, content] of Object.entries(files)) writeNew(join(target, file), content, skipped);
   for (const [file, change] of Object.entries(merges)) merge(target, file, change);
-  upsertAgentsBlock(target);
+  upsertAgentsBlock(target, topFolders(Object.keys(files)));
   return skipped;
 }

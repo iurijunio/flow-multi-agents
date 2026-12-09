@@ -1,5 +1,6 @@
 // One cheap real call per worker role, so a dead model or empty account is found before orchestrating.
 // Also shows what hard guard each role really has.
+import { ROLES } from "../roles/roles.mjs";
 import { adapterOf } from "../adapters/index.mjs";
 import { run, tail } from "../proc.mjs";
 
@@ -8,7 +9,8 @@ const PROBE_TOKEN = "FLOW-OK";
 export function preflight(root, config) {
   const orca = run("orca", ["status"], { cwd: root });
   const checks = [{ name: "orca", ok: orca.ok, detail: orca.output }];
-  for (const [name, role] of Object.entries(config.roles)) {
+  for (const name of ROLES) {
+    const role = config.roles[name];
     const adapter = adapterOf(config, name);
     checks.push({ name: `${name} guard (${role.agent}): ${adapter.guard}`, ok: true, detail: "" });
     if (!adapter.probe) continue;

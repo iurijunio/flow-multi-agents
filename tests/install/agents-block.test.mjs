@@ -8,11 +8,11 @@ import { upsertAgentsBlock } from "../../src/install/agents-block.mjs";
 test("the block is created, kept once, and rewritten in place", () => {
   const target = mkdtempSync(join(tmpdir(), "block-"));
   const path = join(target, "AGENTS.md");
-  upsertAgentsBlock(target);
-  upsertAgentsBlock(target);
+  upsertAgentsBlock(target, [".pi", "x.json"]);
+  upsertAgentsBlock(target, [".pi", "x.json"]);
   assert.equal(readFileSync(path, "utf8").split("flow:begin").length, 2);
   writeFileSync(path, `intro\n\n<!-- flow:begin -->\nold\n<!-- flow:end -->\n\noutro\n`);
-  upsertAgentsBlock(target);
+  upsertAgentsBlock(target, [".pi", "x.json"]);
   const text = readFileSync(path, "utf8");
   assert.match(text, /^intro/);
   assert.match(text, /outro\n$/);
