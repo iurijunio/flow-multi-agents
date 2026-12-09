@@ -22,11 +22,21 @@ fighting a worker launch).
 | Worker tests in the browser too | Pi guard blocks browser commands; only the reviewer has them | code |
 | Silent permission prompt in a worker | coordinator denies with a reason and tells the user; `approve` asks the user; `workers` shows state and liveness | hook, text |
 | Context reloaded on every fix | feature: one implementer session per run, fix goes to it; bugfix: one standing session | code |
+| Specs not written before building | `docs-init`, `feature`, `task` create PRD, constitution, spec, plan and subtask files; `new` refuses uncommitted `docs/` | code |
+| Features mixed in one checkout, board out of date | one worktree and branch per feature; the Orca card moves per stage (`worktree set --workspace-status`) | code |
+| Same problem found again every run | ledger per agent; `report` records SUGGEST; 2 runs make a CANDIDATE; `resolve` after promotion | code, text |
+| Token waste invisible | `tokens <run>` reads each tool's own data; HINT when the coordinator costs more than the workers | code |
+| New session starts blind | `docs/memory.md` (40 lines), `.flow/handoff.md` at `close` | code, text |
+| Over-built changes, AI-sounding docs | `ponytail` skill (Pi), `humanize` skill (Claude) | skills |
+| CLI broken by a name clash, unnoticed | `tests/cli.test.mjs` loads the CLI | tests |
 
 ## Not solved or not yet verified
 - Preflight calls each CLI directly, not through Orca: the OpenCode `--prompt` launch problem needs a
   real `worker-start` to be confirmed fixed.
-- Dispatch id is read from `worker-start --json` output by pattern; the real shape is unverified.
+- Verified on real Orca (2026-12-09): feature worktree, Pi and OpenCode workers inside it, board columns, reports in the main checkout.
+- The harness must be committed before the first feature (a worktree holds only committed files).
+- Token attribution is by working folder and run window; the OpenCode data folder of Orca is mapped for Windows only.
+- Ledger dedupe is by normalized text; paraphrases count as different notes.
 - OpenCode has no `TEMP` redirect yet; leftovers are only detected by `close`.
 - `check` covers file size and the commands in `checks`; function size and the rest depend on a project
   linter that an agent recommends and the user approves.
