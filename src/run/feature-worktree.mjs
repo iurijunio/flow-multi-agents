@@ -1,12 +1,15 @@
 // A feature runs in its own Orca worktree and branch. Created once, when the run begins.
 import { existsSync } from "node:fs";
 import { join } from "node:path";
+import { adapterOf } from "../adapters/index.mjs";
 import { run, tail } from "../proc.mjs";
 import { CONFIG_FILE, FLOW_CLI, FLOW_DIR, LIB_DIR, STANDARDS_FILE } from "./paths.mjs";
 
-const REQUIRED = [
-  join(FLOW_DIR, LIB_DIR, "cli.mjs"), join(FLOW_DIR, CONFIG_FILE), join(FLOW_DIR, STANDARDS_FILE), join(FLOW_DIR, ".gitignore"),
-  join(".pi", "extensions", "flow-guard.ts"),
+const CORE = [join(FLOW_DIR, LIB_DIR, "cli.mjs"), join(FLOW_DIR, CONFIG_FILE), join(FLOW_DIR, STANDARDS_FILE), join(FLOW_DIR, ".gitignore")];
+
+/** Core files plus the file each worker adapter needs in the worktree. */
+export const requiredFiles = (config) => [
+  ...CORE, ...Object.keys(config.roles).map((role) => adapterOf(config, role).marker).filter(Boolean),
 ];
 
 /** Returns { path, selector } of the new worktree. */
@@ -34,8 +37,8 @@ export function removeFeatureWorktree(root, worktree) {
 }
 
 /** The harness files are untracked until committed, so a fresh worktree may lack them. */
-export function missingHarness(worktreePath) {
-  return REQUIRED.filter((file) => !existsSync(join(worktreePath, file)));
+export function missingHarness(worktreePath, config) {
+  return requiredFiles(config).filter((file) => !existsSync(join(worktreePath, file)));
 }
 
 export const harnessAdvice = (missing) =>

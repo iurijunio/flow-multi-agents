@@ -1,0 +1,23 @@
+// Claude Code as coordinator: always-on rules file and a PreToolUse hook that blocks forbidden commands.
+import { FLOW_DIR, HOOK_SCRIPT, LIB_DIR } from "../run/paths.mjs";
+import { claudeUsage } from "../telemetry/claude.mjs";
+
+const HOOK_MATCHER = "Bash|PowerShell|Edit|Write";
+
+export function withFlowHook(settings) {
+  const command = `node "$CLAUDE_PROJECT_DIR/${FLOW_DIR}/${LIB_DIR}/${HOOK_SCRIPT}"`;
+  const existing = settings.hooks?.PreToolUse ?? [];
+  if (JSON.stringify(existing).includes(HOOK_SCRIPT)) return settings;
+  const entry = { matcher: HOOK_MATCHER, hooks: [{ type: "command", command }] };
+  return { ...settings, hooks: { ...settings.hooks, PreToolUse: [...existing, entry] } };
+}
+
+export const claude = {
+  roles: ["coordinator"],
+  guard: "PreToolUse hook (denies worker-start and other forbidden commands, asks on risky ones)",
+  skillsDir: null,
+  marker: null,
+  usage: claudeUsage,
+  probe: null,
+  render: ({ body }) => ({ files: { ".claude/rules/flow.md": body }, merges: { ".claude/settings.json": withFlowHook } }),
+};

@@ -19,6 +19,7 @@ test("workers start in the feature worktree, or the current one", () => {
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { readConfig } from "../../src/config.mjs";
 import { missingHarness, parseWorktreePath } from "../../src/run/feature-worktree.mjs";
 import { newState, withWorktree } from "../../src/run/state.mjs";
 
@@ -30,13 +31,15 @@ test("the worktree path is read from the create output, or null", () => {
 
 test("a worktree without the harness files is reported", () => {
   const dir = mkdtempSync(join(tmpdir(), "wt-"));
-  assert.ok(missingHarness(dir).length >= 5);
+  assert.ok(missingHarness(dir, CONFIG).length >= 5);
   mkdirSync(join(dir, ".flow"), { recursive: true });
   writeFileSync(join(dir, ".flow", "config.json"), "{}");
-  assert.ok(!missingHarness(dir).some((file) => file.endsWith("config.json")));
+  assert.ok(!missingHarness(dir, CONFIG).some((file) => file.endsWith("config.json")));
 });
 
 test("withWorktree keeps only path and selector", () => {
   const state = withWorktree(newState("feature", []), { path: "/w", selector: "path:/w", extra: 1 });
   assert.deepEqual(state.worktree, { path: "/w", selector: "path:/w" });
 });
+
+const CONFIG = readConfig("harness.config.json");

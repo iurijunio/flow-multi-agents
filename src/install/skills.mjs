@@ -1,15 +1,10 @@
-// Which skill templates go to which agent (Pi, OpenCode, Claude Code). One template, generated copies.
-const PI = ".pi/skills";
-const OPENCODE = ".opencode/skills";
-const CLAUDE = ".claude/skills";
-
-export const SKILLS = {
-  "surgical-change": [PI],
-  ponytail: [PI],
-  humanize: [CLAUDE],
-  "architecture-review": [OPENCODE],
-  "browser-test": [OPENCODE],
+// Which skills each role uses. One template per skill; each adapter places them where its tool looks.
+export const ROLE_SKILLS = {
+  implementer: ["surgical-change", "ponytail"],
+  reviewer: ["architecture-review", "browser-test"],
+  coordinator: ["humanize"],
 };
 
-export const skillTargets = () =>
-  Object.entries(SKILLS).flatMap(([name, dirs]) => dirs.map((dir) => ({ name, path: `${dir}/${name}/SKILL.md` })));
+/** Skills of a role that the tool loads from its own folder (the coordinator reads them by path). */
+export const skillFiles = (role, skillsDir) =>
+  (ROLE_SKILLS[role] ?? []).map((name) => ({ name, path: `${skillsDir}/${name}/SKILL.md` }));

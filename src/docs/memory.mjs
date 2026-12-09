@@ -23,3 +23,11 @@ export function remember(root, kind, text) {
   writeFileSync(path, `${lines.join("\n")}\n`);
   return entry;
 }
+
+/** The numbered lines and the space left, for curating the file. */
+export function memoryStatus(root) {
+  const path = join(root, MEMORY_FILE);
+  if (!existsSync(path)) return `${MEMORY_FILE} does not exist; run docs-init`;
+  const lines = readFileSync(path, "utf8").trimEnd().split(/\r?\n/);
+  return [`${lines.length}/${MAX_LINES} lines`, ...lines.map((line, index) => `${String(index + 1).padStart(2)}| ${line}`)].join("\n");
+}

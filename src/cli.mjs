@@ -13,10 +13,10 @@ import { formatChecks, preflight } from "./preflight/preflight.mjs";
 import { readReport, summarize } from "./report/report.mjs";
 import { closeRun, releaseRun } from "./run/close.mjs";
 import { readCurrentRun } from "./run/current-run.mjs";
-import { remember } from "./docs/memory.mjs";
+import { memoryStatus, remember } from "./docs/memory.mjs";
 import { writeHandoff } from "./run/handoff.mjs";
 import { beginRun } from "./run/begin.mjs";
-import { CONFIG_FILE, SKILL_DIR, reportPath } from "./run/paths.mjs";
+import { CONFIG_FILE, COORDINATOR_FILE, reportPath } from "./run/paths.mjs";
 import { startStage } from "./run/start.mjs";
 import { workersOfRun } from "./run/workers.mjs";
 
@@ -53,7 +53,7 @@ const COMMANDS = {
     const text = formatChecks(checks);
     return checks.some((check) => !check.ok) ? fail(text) : text;
   }],
-  new: [1, ([id, kind]) => beginRun(root, id, kind)],
+  new: [1, ([id, kind]) => beginRun(root, id, kind, config())],
   start: [3, ([id, stage, taskFile], flags) => {
     const result = startStage({ root, id, stage, taskFile, config: config(), userApproved: flags["user-approved"] });
     return result.ok ? result.output : fail(result.output);
@@ -76,6 +76,7 @@ const COMMANDS = {
   }],
   workers: [1, ([id]) => workersOfRun(root, id)],
   close: [1, ([id]) => `${closeRun(root, id)}\n${writeHandoff(root, id)}`],
+  memory: [0, () => memoryStatus(root)],
   remember: [2, ([kind, ...words]) => `added ${remember(root, kind, words.join(" "))}`],
   release: [1, ([id]) => releaseRun(root, id)],
 };
@@ -87,7 +88,7 @@ function main() {
   });
   const [name, ...args] = positionals;
   const entry = COMMANDS[name];
-  if (!entry || args.length < entry[0]) return fail(`usage: ${Object.keys(COMMANDS).join(" | ")} (see ${SKILL_DIR})`);
+  if (!entry || args.length < entry[0]) return fail(`usage: ${Object.keys(COMMANDS).join(" | ")} (see ${COORDINATOR_FILE})`);
   return entry[1](args, values);
 }
 

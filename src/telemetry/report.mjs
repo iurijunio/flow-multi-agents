@@ -1,10 +1,6 @@
 // Token report of one run, per role, plus a hint when the coordinator costs more than the workers.
-import { claudeUsage } from "./claude.mjs";
-import { opencodeUsage } from "./opencode.mjs";
-import { piUsage } from "./pi.mjs";
+import { adapterOf } from "../adapters/index.mjs";
 import { billable, formatUsage } from "./usage.mjs";
-
-const READERS = { pi: piUsage, opencode: opencodeUsage };
 
 // A reader that fails (tool changed its format, no sqlite) must not stop `close`: say so, per role.
 function line(label, read) {
@@ -16,13 +12,12 @@ function line(label, read) {
   }
 }
 
-/** `state` is the run state; `config` the harness config. */
+/** `state` is the run state; `config` the harness config. The coordinator works in the project root. */
 export function tokensReport(root, state, config) {
   if (!state.startedAt) return "run has no start time (created before token tracking); nothing to report";
   const window = { since: state.startedAt, until: state.closedAt ?? Infinity };
-  const where = state.worktree?.path ?? root;
-  const rows = [line("coordinator (claude, with its subagents)", () => claudeUsage(root, window))];
-  for (const [role, { agent }] of Object.entries(config.roles)) rows.push(line(`${role} (${agent})`, () => READERS[agent]?.(where, window) ?? null));
+  const rows = Object.entries(config.roles).map(([role, { agent }]) =>
+    line(`${role} (${agent})`, () => adapterOf(config, role).usage(role === "coordinator" ? root : state.worktree?.path ?? root, window)));
   const [coordinator, ...workers] = rows;
   const workerTotal = workers.reduce((sum, row) => sum + (row.usage ? billable(row.usage) : 0), 0);
   const hint = coordinator.usage && workerTotal > 0 && billable(coordinator.usage) > workerTotal

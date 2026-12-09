@@ -12,17 +12,41 @@ function config(body) {
   return { path, done: () => rmSync(dir, { recursive: true, force: true }) };
 }
 
-const roles = (agent, model) => ({ implementer: { agent, model }, reviewer: { agent: "opencode", model: "p/m" } });
+const roles = (agent, model) => ({ coordinator: { agent: "claude" }, implementer: { agent, model }, reviewer: { agent: "opencode", model: "p/m" } });
 
 test("defaults are filled and bad roles rejected", () => {
-  const ok = config({ version: 1, roles: roles("pi", "p/m") });
-  const bad = config({ version: 1, roles: roles("vim", "p/m") });
-  const noSlash = config({ version: 1, roles: roles("pi", "model") });
+  const ok = config({ version: 2, roles: roles("pi", "p/m") });
+  const bad = config({ version: 2, roles: roles("vim", "p/m") });
+  const noSlash = config({ version: 2, roles: roles("pi", "model") });
   try {
     assert.equal(readConfig(ok.path).limits.maxFileLines, 500);
     assert.throws(() => readConfig(bad.path), /agent must be/);
     assert.throws(() => readConfig(noSlash.path), /provider\/model/);
   } finally {
     [ok, bad, noSlash].forEach((c) => c.done());
+  }
+});
+
+test("an agent must support the role, and roles need different agents", () => {
+  const base = { coordinator: { agent: "claude" }, implementer: { agent: "pi", model: "p/m" }, reviewer: { agent: "opencode", model: "p/m" } };
+  const write = (roles) => config({ version: 2, roles });
+  const cases = [
+    [{ ...base, coordinator: { agent: "pi" } }, /no adapter for the coordinator role/],
+    [{ ...base, reviewer: { agent: "pi", model: "p/m" } }, /no adapter for the reviewer role/],
+    [{ ...base, implementer: { agent: "opencode", model: "p/m" } }, /no adapter for the implementer role/],
+  ];
+  for (const [roles, expected] of cases) {
+    const c = write(roles);
+    try {
+      assert.throws(() => readConfig(c.path), expected);
+    } finally {
+      c.done();
+    }
+  }
+  const other = write({ ...base, coordinator: { agent: "other" } });
+  try {
+    assert.equal(readConfig(other.path).roles.coordinator.agent, "other");
+  } finally {
+    other.done();
   }
 });

@@ -8,25 +8,30 @@ import { install } from "../../src/install/install.mjs";
 import { reportPath } from "../../src/run/paths.mjs";
 
 const source = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
+const read = (target, file) => readFileSync(join(target, file), "utf8");
 
-test("install generates files, keeps existing ones, hooks once", () => {
+test("install generates files, keeps existing ones, hooks once, one AGENTS.md block", () => {
   const target = mkdtempSync(join(tmpdir(), "flow-test-"));
   try {
     writeFileSync(join(target, "opencode.json"), "{}\n");
+    writeFileSync(join(target, "AGENTS.md"), "# My project\n");
     assert.equal(install(source, target).length, 1);
     install(source, target);
-    const settings = JSON.parse(readFileSync(join(target, ".claude/settings.json"), "utf8"));
-    assert.equal(settings.hooks.PreToolUse.length, 1);
-    for (const file of [".opencode/agents/reviewer.md", ".claude/skills/flow/SKILL.md", ".claude/rules/flow.md", ".pi/APPEND_SYSTEM.md", ".pi/skills/surgical-change/SKILL.md", ".opencode/skills/architecture-review/SKILL.md"]) {
-      assert.doesNotMatch(readFileSync(join(target, file), "utf8"), /\{\{/);
-    }
-    assert.doesNotMatch(readFileSync(join(target, ".flow/code-standards.md"), "utf8"), /ruff|pyproject/);
-    const reviewer = readFileSync(join(target, ".opencode/agents/reviewer.md"), "utf8");
-    const relative = reportPath(target, "x", "review").slice(target.length + 1).replaceAll("\\", "/");
-    assert.ok(relative.startsWith(".flow/runs/"));
+    assert.equal(JSON.parse(read(target, ".claude/settings.json")).hooks.PreToolUse.length, 1);
+    const files = [".opencode/agents/reviewer.md", ".flow/coordinator.md", ".claude/rules/flow.md", ".pi/APPEND_SYSTEM.md",
+      ".pi/skills/surgical-change/SKILL.md", ".opencode/skills/architecture-review/SKILL.md", ".flow/skills/humanize.md"];
+    for (const file of files) assert.doesNotMatch(read(target, file), /\{\{/, file);
+    assert.doesNotMatch(read(target, ".flow/code-standards.md"), /ruff|pyproject/);
+    assert.equal(read(target, ".claude/rules/flow.md"), read(target, ".flow/coordinator.md"));
+    const agents = read(target, "AGENTS.md");
+    assert.match(agents, /^# My project/);
+    assert.equal(agents.split("flow:begin").length, 2);
+    const reviewer = read(target, ".opencode/agents/reviewer.md");
+    assert.ok(reportPath(target, "x", "review").replaceAll("\\", "/").includes("/.flow/runs/"));
     assert.match(reviewer, /skill, resource: "\*", effect: deny/);
     assert.match(reviewer, /skill, resource: "caveman", effect: allow/);
     assert.match(reviewer, /resource: "\.flow\/runs\/\*", effect: allow/); // reviewer may write reports
+    assert.match(reviewer, /You are the reviewer/);
   } finally {
     rmSync(target, { recursive: true, force: true });
   }

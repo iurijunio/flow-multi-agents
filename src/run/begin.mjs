@@ -10,8 +10,8 @@ import { DOCS_DIR } from "../docs/layout.mjs";
 import { runDir, runTempDir } from "./paths.mjs";
 import { readState, withWorktree, writeState } from "./state.mjs";
 
-function attachWorktree(root, id, worktree) {
-  const missing = missingHarness(worktree.path);
+function attachWorktree(root, id, worktree, config) {
+  const missing = missingHarness(worktree.path, config);
   if (missing.length) throw new Error(harnessAdvice(missing));
   writeCurrentRun(worktree.path, { id, temp: runTempDir(id) }); // the worker's guard reads it from its own cwd
   writeState(root, id, withWorktree(readState(root, id), worktree));
@@ -25,14 +25,14 @@ function uncommittedDocs(root) {
   return result.ok && result.stdout.length > 0;
 }
 
-export function beginRun(root, id, kind) {
+export function beginRun(root, id, kind, config) {
   if (kind !== "bugfix" && uncommittedDocs(root)) throw new Error("docs/ has uncommitted changes; commit the spec, plan and tasks first (the feature worktree starts from the last commit)");
   const effective = createRun(root, id, kind);
   if (effective !== "feature") return `run ${id} (bugfix) created; temp: ${runTempDir(id)}`;
   let worktree;
   try {
     worktree = createFeatureWorktree(root, id);
-    attachWorktree(root, id, worktree);
+    attachWorktree(root, id, worktree, config);
     const warning = setColumn(root, worktree.selector, COLUMN.todo);
     return [`run ${id} (feature) created; worktree: ${worktree.path}; temp: ${runTempDir(id)}`, warning].filter(Boolean).join("\n");
   } catch (error) {

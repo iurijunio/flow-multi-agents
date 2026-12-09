@@ -51,3 +51,12 @@ test("remember adds a line under its heading and refuses past the cap", () => {
   for (let i = 0; i < 40; i += 1) try { remember(root, "lesson", `l${i}`); } catch { break; } // swallow: filling up to the cap
   assert.throws(() => remember(root, "lesson", "one more"), /is full/);
 });
+
+import { memoryStatus } from "../../src/docs/memory.mjs";
+
+test("memory status numbers the lines and shows the space used", () => {
+  const root = project();
+  assert.match(memoryStatus(root), /does not exist/);
+  initDocs(root);
+  assert.match(memoryStatus(root), /^\d+\/40 lines\n {1}1\| # Project memory/);
+});
