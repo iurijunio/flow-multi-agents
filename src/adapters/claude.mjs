@@ -23,7 +23,15 @@ export const claude = {
   skillsDir: null,
   marker: null,
   usage: claudeUsage,
-  probe: null,
+  // Only a role with its own model (the researcher) is probed; the coordinator runs in the user's session.
+  probe: ({ model }, token) => (model ? ["claude", ["-p", "--model", model, "--max-turns", "1", "--output-format", "json", `Reply with exactly: ${token}`]] : null),
+  resolvedModel: (stdout) => {
+    try {
+      return Object.keys(JSON.parse(stdout).modelUsage ?? {})[0] ?? null;
+    } catch {
+      return null; // swallow: not JSON, show no version
+    }
+  },
   render({ role, roleConfig, body, template }) {
     if (role === "researcher") {
       const agent = template("adapters/claude-researcher.md", { researcherModel: roleConfig.model, roleBody: body.trim() });

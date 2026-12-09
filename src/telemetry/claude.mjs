@@ -21,14 +21,16 @@ function turnsOf(file, window, seen) {
 export function claudeUsage(root, window, projectsDir = CLAUDE_PROJECTS) {
   let total = emptyUsage();
   const seen = new Set();
+  const models = new Set();
   for (const file of jsonlFiles(join(projectsDir, projectFolder(root)), { deep: true })) {
     if (!modifiedSince(file, window.since)) continue;
     const turns = turnsOf(file, window, seen);
     if (!turns.length) continue;
+    for (const { message } of turns) if (message.model && !message.model.startsWith("<")) models.add(message.model);
     total = turns.reduce((sum, { message: { usage: u } }) => addUsage(sum, {
       input: u.input_tokens, output: u.output_tokens, cacheRead: u.cache_read_input_tokens, cacheWrite: u.cache_creation_input_tokens,
     }), total);
     total.sessions += 1;
   }
-  return total;
+  return models.size ? { ...total, models: [...models].sort() } : total;
 }

@@ -13,10 +13,11 @@ export function preflight(root, config) {
     const role = config.roles[name];
     const adapter = adapterOf(config, name);
     checks.push({ name: `${name} guard (${role.agent}): ${adapter.guard}`, ok: true, detail: "" });
-    if (!adapter.probe) continue;
-    const [command, args] = adapter.probe(role, PROBE_TOKEN);
-    const result = run(command, args, { cwd: root, timeoutMs: 90_000 });
-    checks.push({ name: `${name} (${role.agent} ${role.model})`, ok: result.ok && result.stdout.includes(PROBE_TOKEN), detail: result.output });
+    const call = adapter.probe?.(role, PROBE_TOKEN);
+    if (!call) continue;
+    const result = run(call[0], call[1], { cwd: root, timeoutMs: 90_000 });
+    const resolved = adapter.resolvedModel?.(result.stdout);
+    checks.push({ name: `${name} (${role.agent} ${role.model}${resolved ? ` -> ${resolved}` : ""})`, ok: result.ok && result.stdout.includes(PROBE_TOKEN), detail: result.output });
   }
   return checks;
 }

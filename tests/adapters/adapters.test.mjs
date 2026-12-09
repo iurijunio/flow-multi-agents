@@ -16,3 +16,12 @@ test("a reinstall leaves exactly one flow hook, even over an older location", ()
 test("every adapter that generates files has an agent identity for the guards", () => {
   for (const [name, adapter] of Object.entries(ADAPTERS)) if (adapter.generatesFiles) assert.ok(AGENT_IDENTITY[name], name);
 });
+
+test("the Claude probe runs only for a role with a model and reads the resolved model", () => {
+  assert.equal(ADAPTERS.claude.probe({}, "T"), null);
+  const [command, args] = ADAPTERS.claude.probe({ model: "haiku" }, "T");
+  assert.equal(command, "claude");
+  assert.ok(args.includes("haiku"));
+  assert.equal(ADAPTERS.claude.resolvedModel('{"modelUsage":{"claude-haiku-5-5":{}}}'), "claude-haiku-5-5");
+  assert.equal(ADAPTERS.claude.resolvedModel("not json"), null);
+});

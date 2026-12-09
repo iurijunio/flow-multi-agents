@@ -10,6 +10,6 @@ const norm = (path) => path.replace(/\\/g, "/").replace(/\/$/, "").toLowerCase()
 
 const fmt = (n) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n));
 export const formatUsage = (u) =>
-  `in ${fmt(u.input)} out ${fmt(u.output)} cache-read ${fmt(u.cacheRead)} cache-write ${fmt(u.cacheWrite)}${u.cost ? ` cost $${u.cost.toFixed(4)}` : ""}`;
+  `in ${fmt(u.input)} out ${fmt(u.output)} cache-read ${fmt(u.cacheRead)} cache-write ${fmt(u.cacheWrite)}${u.cost ? ` cost $${u.cost.toFixed(4)}` : ""}${u.models ? ` [${u.models.join(", ")}]` : ""}`;
 
 export const billable = (u) => u.input + u.output + u.cacheWrite;
