@@ -2,6 +2,7 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { readConfig } from "../config.mjs";
+import { skillTargets } from "./skills.mjs";
 import { CONFIG_FILE, FLOW_DIR, GENERATED_IGNORES, LIB_DIR, RULES_FILE, SKILL_DIR, STANDARDS_FILE } from "../run/paths.mjs";
 import { opencodeConfig, piSettings, renderReviewer, renderTemplate, withFlowHook } from "./render.mjs";
 
@@ -9,7 +10,9 @@ const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
 
 function plannedFiles(source, config) {
   const template = (name) => renderTemplate(readFileSync(join(source, "templates", name), "utf8"));
+  const skills = Object.fromEntries(skillTargets().map(({ name, path }) => [path, template(`skills/${name}.md`)]));
   return {
+    ...skills,
     [`${FLOW_DIR}/${CONFIG_FILE}`]: json(config),
     [`${FLOW_DIR}/.gitignore`]: `${GENERATED_IGNORES.join("\n")}\n`,
     [`${FLOW_DIR}/${STANDARDS_FILE}`]: template("code-standards.md"),
