@@ -4,6 +4,6 @@
   "private": true,
   "type": "module",
   "description": "Minimal, token-frugal harness for Orca orchestration (Claude coordinator, Pi implementer, OpenCode reviewer)",
-  "engines": { "node": ">=22" },
+  "engines": { "node": ">=22.13" },
   "scripts": { "test": "node --test \"tests/**/*.test.mjs\"" }
 }

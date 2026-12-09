@@ -6,19 +6,26 @@ import { billable, formatUsage } from "./usage.mjs";
 
 const READERS = { pi: piUsage, opencode: opencodeUsage };
 
-function line(label, usage) {
-  return { label, usage, text: usage ? `${label}: ${formatUsage(usage)} (${usage.sessions} session(s))` : `${label}: no data found` };
+// A reader that fails (tool changed its format, no sqlite) must not stop `close`: say so, per role.
+function line(label, read) {
+  try {
+    const usage = read();
+    return { label, usage, text: usage ? `${label}: ${formatUsage(usage)} (${usage.sessions} session(s))` : `${label}: no data found` };
+  } catch (error) {
+    return { label, usage: null, text: `${label}: unavailable (${error.message})` };
+  }
 }
 
 /** `state` is the run state; `config` the harness config. */
 export function tokensReport(root, state, config) {
-  const since = state.startedAt ?? 0;
+  if (!state.startedAt) return "run has no start time (created before token tracking); nothing to report";
+  const window = { since: state.startedAt, until: state.closedAt ?? Infinity };
   const where = state.worktree?.path ?? root;
-  const rows = [line("coordinator (claude)", claudeUsage(root, since))];
-  for (const [role, { agent }] of Object.entries(config.roles)) rows.push(line(`${role} (${agent})`, READERS[agent]?.(where, since) ?? null));
+  const rows = [line("coordinator (claude, with its subagents)", () => claudeUsage(root, window))];
+  for (const [role, { agent }] of Object.entries(config.roles)) rows.push(line(`${role} (${agent})`, () => READERS[agent]?.(where, window) ?? null));
   const [coordinator, ...workers] = rows;
   const workerTotal = workers.reduce((sum, row) => sum + (row.usage ? billable(row.usage) : 0), 0);
-  const hint = coordinator.usage && billable(coordinator.usage) > workerTotal
+  const hint = coordinator.usage && workerTotal > 0 && billable(coordinator.usage) > workerTotal
     ? ["HINT: the coordinator used more tokens than all workers; check long reads, repeated reports or work done by hand, then `note coordinator tokens <what>`."]
     : [];
   return [...rows.map((row) => row.text), ...hint].join("\n");

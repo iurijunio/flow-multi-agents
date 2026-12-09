@@ -29,17 +29,17 @@ function openReadOnly(path) {
 const SESSION_TABLES = ["session_v2", "session"];
 const hasTable = (db, name) => db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(name) !== undefined;
 
-export function opencodeUsage(cwd, sinceMs, databases = opencodeDatabases()) {
+export function opencodeUsage(cwd, window, databases = opencodeDatabases()) {
   if (!databases.length) return null;
-  return databases.map((path) => usageIn(path, cwd, sinceMs)).reduce(
+  return databases.map((path) => usageIn(path, cwd, window)).reduce(
     (sum, part) => ({ ...addUsage(sum, part), sessions: sum.sessions + part.sessions }), emptyUsage());
 }
 
-function usageIn(dbPath, cwd, sinceMs) {
+function usageIn(dbPath, cwd, { since, until }) {
   const db = openReadOnly(dbPath);
   try {
     const rows = SESSION_TABLES.filter((table) => hasTable(db, table)).flatMap((table) =>
-      db.prepare(`SELECT directory, tokens_input, tokens_output, tokens_cache_read, tokens_cache_write, cost FROM ${table} WHERE time_created >= ?`).all(sinceMs));
+      db.prepare(`SELECT directory, tokens_input, tokens_output, tokens_cache_read, tokens_cache_write, cost FROM ${table} WHERE time_created >= ? AND time_created <= ?`).all(since, until));
     return rows.filter((row) => samePath(row.directory, cwd)).reduce((sum, row) => ({
       ...addUsage(sum, { input: row.tokens_input, output: row.tokens_output, cacheRead: row.tokens_cache_read, cacheWrite: row.tokens_cache_write, cost: row.cost }),
       sessions: sum.sessions + 1,

@@ -1,4 +1,4 @@
-// Which skill templates go to which agent (Pi, OpenCode). One template, generated copies.
+// Which skill templates go to which agent (Pi, OpenCode, Claude Code). One template, generated copies.
 const PI = ".pi/skills";
 const OPENCODE = ".opencode/skills";
 const CLAUDE = ".claude/skills";

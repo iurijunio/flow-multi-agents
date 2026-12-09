@@ -6,7 +6,7 @@ import { COLUMN, setColumn } from "./board.mjs";
 import { runTempDir } from "./paths.mjs";
 import { releasesStanding } from "./sessions.mjs";
 import { clearStandingSession, readStandingDispatch } from "./standing-session.mjs";
-import { readState } from "./state.mjs";
+import { readState, withClosed, writeState } from "./state.mjs";
 import { leftovers } from "./tempwatch.mjs";
 
 /** Removes the run's own temp folder and lists what else appeared in the system temp folder. */
@@ -14,6 +14,7 @@ export function closeRun(root, id) {
   const state = readState(root, id);
   const strays = leftovers(state, id);
   rmSync(runTempDir(id), { recursive: true, force: true });
+  writeState(root, id, withClosed(state)); // the end of the run's token window
   const lines = [`removed ${runTempDir(id)}`, "workers stay open until the user says to release them"];
   const note = clearIfActive(root, id);
   if (state.worktree) clearCurrentRun(state.worktree.path); // the marker copy begin wrote there

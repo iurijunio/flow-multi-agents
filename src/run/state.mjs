@@ -25,3 +25,5 @@ export function recordStage(state, { stage, started, dispatchId }) {
 }
 
 export const withWorktree = (state, { path, selector }) => ({ ...state, worktree: { path, selector } });
+
+export const withClosed = (state) => ({ ...state, closedAt: Date.now() });

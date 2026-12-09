@@ -18,7 +18,7 @@ test("OpenCode usage sums sessions of the directory since the start, across data
   };
   const a = make("a.db", [["C:/wt", 10, 1, 5, 0, 0, 2000], ["C:/wt", 99, 9, 9, 9, 0, 500], ["C:/other", 7, 7, 7, 7, 0, 2000]]);
   const b = make("b.db", [["c:\\wt", 20, 2, 0, 0, 0.1, 3000]]);
-  const total = opencodeUsage("C:/wt", 1000, [a, b]);
-  assert.deepEqual([total.input, total.output, total.sessions], [30, 3, 2]);
-  assert.equal(opencodeUsage("C:/wt", 0, []), null);
+  const total = opencodeUsage("C:/wt", { since: 1000, until: 2500 }, [a, b]);
+  assert.deepEqual([total.input, total.output, total.sessions], [10, 1, 1]);
+  assert.equal(opencodeUsage("C:/wt", { since: 0, until: Infinity }, []), null);
 });
