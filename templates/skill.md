@@ -15,9 +15,10 @@ Rules (size, roles, failures, output) are in `{{rulesFile}}`. One run is active 
 1. `{{flowCli}} preflight` - any FAIL: stop and ask the user.
 2. `{{flowCli}} new <run> [feature|bugfix]`. A feature gets its own implementer session;
    all bugfix runs share one standing implementer session.
-3. Use the subtask file from the plan (goal, files, limits, done-when) as the task.
+3. Feature: the subtask file from the plan is the task. Bugfix: write goal, files, limits and
+   done-when to `.flow/runs/<run>/implement-task.md`.
 4. `{{flowCli}} start <run> implement <task-file>`, then end your turn.
-5. On worker_done: write `review-task.md`, `start <run> review <task-file>`, end your turn.
+5. On worker_done: write `.flow/runs/<run>/review-task.md`, `start <run> review <task-file>`, end your turn.
 6. `{{flowCli}} report <run> review`. Blocking items: one `fix` stage (it goes to the
    same implementer session). No blocking: skip.
 7. After a fix, run the done-when check yourself. No second review. Minor items are only listed.

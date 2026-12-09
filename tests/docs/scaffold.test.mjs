@@ -19,8 +19,8 @@ test("initDocs creates the PRD and constitution once", () => {
 
 test("features and tasks are numbered folders and files", () => {
   const root = project();
-  assert.equal(newFeature(root, "login"), "001-login");
-  assert.equal(newFeature(root, "export"), "002-export");
+  assert.equal(newFeature(root, "login"), "docs/features/001-login");
+  assert.equal(newFeature(root, "export"), "docs/features/002-export");
   assert.ok(newTask(root, "001-login", "form").endsWith("001-form.md"));
   assert.ok(newTask(root, "001-login", "api").endsWith("002-api.md"));
   assert.ok(existsSync(join(root, "docs", "features", "001-login", "plan.md")));
@@ -33,4 +33,5 @@ test("rejects bad names, duplicates and unknown features", () => {
   newFeature(root, "login");
   assert.throws(() => newFeature(root, "login"), /exists/);
   assert.throws(() => newTask(root, "009-nope", "x"), /unknown feature/);
+  assert.throws(() => newTask(root, "../x", "x"), /invalid feature id/);
 });

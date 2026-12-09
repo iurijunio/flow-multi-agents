@@ -1,9 +1,9 @@
 // Copies the harness into a project. Never overwrites a file the project already changed.
-import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { readConfig } from "../config.mjs";
 import { skillTargets } from "./skills.mjs";
-import { CONFIG_FILE, FLOW_DIR, GENERATED_IGNORES, LIB_DIR, RULES_FILE, SKILL_DIR, STANDARDS_FILE } from "../run/paths.mjs";
+import { CONFIG_FILE, FLOW_DIR, GENERATED_IGNORES, LIB_DIR, RULES_FILE, SKILL_DIR, STANDARDS_FILE, TEMPLATES_DIR } from "../run/paths.mjs";
 import { opencodeConfig, piSettings, renderReviewer, renderTemplate, withFlowHook } from "./render.mjs";
 
 const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
@@ -11,8 +11,12 @@ const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
 function plannedFiles(source, config) {
   const template = (name) => renderTemplate(readFileSync(join(source, "templates", name), "utf8"));
   const skills = Object.fromEntries(skillTargets().map(({ name, path }) => [path, template(`skills/${name}.md`)]));
+  const docTemplates = Object.fromEntries(
+    readdirSync(join(source, "templates", "docs")).map((name) => [`${FLOW_DIR}/${TEMPLATES_DIR}/${name}`, template(`docs/${name}`)]),
+  );
   return {
     ...skills,
+    ...docTemplates,
     [`${FLOW_DIR}/${CONFIG_FILE}`]: json(config),
     [`${FLOW_DIR}/.gitignore`]: `${GENERATED_IGNORES.join("\n")}\n`,
     [`${FLOW_DIR}/${STANDARDS_FILE}`]: template("code-standards.md"),
@@ -35,8 +39,6 @@ function writeNew(path, content, skipped) {
   writeFileSync(path, content);
 }
 
-const copyDocTemplates = (source, target) =>
-  cpSync(join(source, "templates", "docs"), join(target, FLOW_DIR, "templates"), { recursive: true });
 
 function mergeClaudeSettings(target) {
   const path = join(target, ".claude", "settings.json");
@@ -50,7 +52,6 @@ export function install(source, target) {
   const config = readConfig(join(source, "harness.config.json"));
   const skipped = [];
   cpSync(join(source, "src"), join(target, FLOW_DIR, LIB_DIR), { recursive: true });
-  copyDocTemplates(source, target);
   for (const [file, content] of Object.entries(plannedFiles(source, config))) {
     writeNew(join(target, file), content, skipped);
   }

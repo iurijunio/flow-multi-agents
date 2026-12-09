@@ -1,9 +1,11 @@
 // Spec-driven layout: docs/prd.md, docs/constitution.md, docs/features/<NNN-slug>/{spec,plan}.md + tasks/.
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { DOCS_DIR, FEATURES_DIR, TASKS_DIR, templatePath } from "../run/paths.mjs";
+import { basename, dirname, join } from "node:path";
+import { templatePath } from "../run/paths.mjs";
+import { DOCS_DIR, FEATURES_DIR, TASKS_DIR } from "./layout.mjs";
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const FEATURE_ID = /^\d{3}-[a-z0-9]+(-[a-z0-9]+)*$/;
 
 function writeFromTemplate(root, target, templateName) {
   if (existsSync(target)) return false;
@@ -36,16 +38,17 @@ export function newFeature(root, slug) {
   writeFromTemplate(root, join(dir, "spec.md"), "spec.md");
   writeFromTemplate(root, join(dir, "plan.md"), "plan.md");
   mkdirSync(join(dir, TASKS_DIR), { recursive: true });
-  return id;
+  return `${FEATURES_DIR}/${id}`;
 }
 
 export function newTask(root, feature, slug) {
   checkSlug(slug);
+  if (!FEATURE_ID.test(feature)) throw new Error(`invalid feature id "${feature}": expected NNN-slug`);
   const tasks = join(root, FEATURES_DIR, feature, TASKS_DIR);
   if (!existsSync(join(root, FEATURES_DIR, feature))) throw new Error(`unknown feature: ${feature}`);
   const file = join(tasks, `${nextNumber(sorted(tasks))}-${slug}.md`);
   writeFromTemplate(root, file, "task.md");
-  return file;
+  return `${FEATURES_DIR}/${feature}/${TASKS_DIR}/${basename(file)}`;
 }
 
 export function listFeatures(root) {

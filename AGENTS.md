@@ -5,7 +5,7 @@ Node >= 22, no dependencies. Test: `npm test`.
 
 - `src/guard` hard rules, `src/run` flow policy and the `.flow` contracts (paths, state, current run,
   standing session), `src/report` worker report contract, `src/check` mechanical standard checks,
-  `src/preflight` model checks, `src/install` project installer, `templates/` generated agent files.
+  `src/docs` spec-driven docs scaffold (PRD, constitution, features, tasks), `src/preflight` model checks, `src/install` project installer, `templates/` generated agent files.
 - `.claude/agents/architecture-reviewer.md` is this project's architecture reviewer (not global): run it
   on every change that creates a file, module, contract, table or dependency, before calling it done.
 - Where an instruction lives: always-on behavior in `.claude/rules` (Claude) and `.pi/APPEND_SYSTEM.md`

@@ -10,9 +10,6 @@ export const STANDARDS_FILE = "code-standards.md";
 export const HOOK_SCRIPT = "guard/claude-hook.mjs";
 export const SKILL_DIR = ".claude/skills/flow";
 export const RULES_FILE = ".claude/rules/flow.md";
-export const DOCS_DIR = "docs";
-export const FEATURES_DIR = `${DOCS_DIR}/features`;
-export const TASKS_DIR = "tasks";
 export const FLOW_CLI = `node ${FLOW_DIR}/${LIB_DIR}/cli.mjs`;
 
 const STATE_FILE = "state.json";
@@ -21,7 +18,8 @@ const STANDING_FILE = "bugfix-session.json";
 export const GENERATED_IGNORES = [`${RUNS_DIR}/*/${STATE_FILE}`, CURRENT_RUN_FILE, STANDING_FILE];
 
 const flowPath = (root, ...parts) => join(root, FLOW_DIR, ...parts);
-export const templatePath = (root, name) => flowPath(root, "templates", name);
+export const TEMPLATES_DIR = "templates";
+export const templatePath = (root, name) => flowPath(root, TEMPLATES_DIR, name);
 export const runDir = (root, id) => flowPath(root, RUNS_DIR, id);
 export const statePath = (root, id) => join(runDir(root, id), STATE_FILE);
 export const specPath = (root, id, stage) => join(runDir(root, id), `${stage}-spec.md`);

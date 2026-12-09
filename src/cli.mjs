@@ -41,7 +41,7 @@ const COMMANDS = {
     return result.ok ? result.output : fail(result.output);
   }],
   "docs-init": [0, () => initDocs(root).join("\n") || "docs already exist"],
-  feature: [1, ([slug]) => `created docs/features/${newFeature(root, slug)}`],
+  feature: [1, ([slug]) => `created ${newFeature(root, slug)}`],
   task: [2, ([feature, slug]) => `created ${newTask(root, feature, slug)}`],
   features: [0, () => listFeatures(root)],
   report: [2, report],
