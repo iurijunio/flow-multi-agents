@@ -5,9 +5,9 @@ import { NEUTRAL_SKILLS_DIR } from "../run/paths.mjs";
 export const ROLES = ["coordinator", "implementer", "reviewer"];
 
 export const ROLE_SKILLS = {
-  implementer: ["surgical-change", "ponytail"],
+  implementer: ["ground-truth", "surgical-change", "fix-from-review", "ponytail"],
   reviewer: ["architecture-review", "browser-test"],
-  coordinator: ["humanize"],
+  coordinator: ["humanize", "promote-improvement", "curate-memory"],
 };
 
 /** Skills a tool loads from its own folder. */

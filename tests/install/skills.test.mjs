@@ -15,3 +15,8 @@ test("the browser skill belongs to the reviewer only", () => {
   assert.ok(!ROLE_SKILLS.implementer.includes("browser-test"));
   assert.ok(ROLE_SKILLS.reviewer.includes("browser-test"));
 });
+
+test("every skill a role lists has a template", async () => {
+  const { existsSync } = await import("node:fs");
+  for (const names of Object.values(ROLE_SKILLS)) for (const name of names) assert.ok(existsSync(`templates/skills/${name}.md`), name);
+});

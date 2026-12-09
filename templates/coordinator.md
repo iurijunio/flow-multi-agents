@@ -48,24 +48,14 @@ active at a time. Hard guards depend on your tool; where none exists, these rule
 7. After a fix, run the done-when check yourself, with cwd in the feature worktree that `new`
    printed (`{{flowCli}} check` too). No second review. Minor items are only listed.
 8. `{{flowCli}} close <run>` (it moves the card to Done when a review ran). Tell the user what it
-   lists as left in the temp folder. Then Learning and Memory below.
+   lists as left in the temp folder. Then Learning and memory below.
 9. Worker tabs stay open so the user can inspect them. Only when the user says to close them:
    `{{flowCli}} release <run>`.
 10. Branch `feature/<run>` and its worktree stay until the user decides: ask whether to merge and
     remove them (`orca worktree rm --worktree name:<run>`). Never merge on your own.
 
-## Learning
-- After `close`, run `{{flowCli}} tokens <run>` and `{{flowCli}} learn`. A HINT or a role that used
-  far more than expected: `note coordinator tokens <what and why>`. Relay each CANDIDATE (seen in 2+
-  runs) in one line with the cheapest form (check/hook > rule > skill > script). The user approves;
-  only then change the harness, then `{{flowCli}} resolve <agent> <id> promoted <form>`.
-- Note only what is real: `{{flowCli}} note coordinator <suggest|error|tokens> <one line>` for a
-  harness fault, an error that cost a retry, or tokens wasted. Worker suggestions are recorded by
-  `report`.
-
-## Memory
-- Only you read and write `docs/memory.md`; workers never see it. Keep it lean.
-- Save a decision or lesson a new session needs: `{{flowCli}} remember <decision|lesson> <line>`.
-- After each `close`, curate it: `{{flowCli}} memory` shows the numbered lines and the space left.
-  Edit the file directly: merge duplicates, rewrite vague lines, delete what no longer holds. At most
-  40 lines; when full, `remember` refuses until you prune.
+## Learning and memory
+- After `close`: read `{{neutralSkillsDir}}/promote-improvement.md` (tokens, `learn`, CANDIDATE items) and
+  `{{neutralSkillsDir}}/curate-memory.md` (`docs/memory.md`, at most 40 lines).
+- Only you read and write `docs/memory.md`; workers never see it.
+- A report with `VERDICT: pass` and no `EVIDENCE` is not verified: say so and ask the worker for it.

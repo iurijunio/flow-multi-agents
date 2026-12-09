@@ -29,6 +29,11 @@ fighting a worker launch).
 | New session starts blind | `docs/memory.md` (40 lines), `.flow/handoff.md` at `close` | code, text |
 | Over-built changes, AI-sounding docs | `ponytail` skill (Pi), `humanize` skill (Claude) | skills |
 | CLI broken by a name clash, unnoticed | `tests/cli.test.mjs` loads the CLI | tests |
+| Code written against a guessed format (reader returned 0, counts doubled, worktree missing files) | `ground-truth` skill (implementer) | skill |
+| Tool names leaking, key-order dependence, reinstall leaving stale files, optional step breaking the main path | extra checks in `architecture-review` | skill |
+| One fix round wasted on loose fixes | `fix-from-review` skill | skill |
+| `pass` claimed without running anything | `EVIDENCE` line in the report; `report` warns when a pass has none | code, text |
+| Coordinator rules loaded every session though used once | learning and memory moved to `promote-improvement` and `curate-memory` skills read after `close` | skills |
 
 ## Not solved or not yet verified
 - Preflight calls each CLI directly, not through Orca: the OpenCode `--prompt` launch problem needs a

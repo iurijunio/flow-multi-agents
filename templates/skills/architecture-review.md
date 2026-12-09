@@ -18,6 +18,15 @@ defines BLOCKING, MINOR and SUGGEST.
    - Errors: nothing swallowed without a `swallow:` reason; no catch-all handler.
    - Duplication: same rule or constant in two places; config copied by hand.
    - Stack: a new runtime, language, server or dependency the project did not use.
+   - Neutrality: a name that belongs to one tool (agent, vendor, framework) outside the one module
+     meant to hold it; adding a supported tool must not need edits elsewhere.
+   - Order: code that depends on object key or file listing order instead of a declared list.
+   - Rerun: run any install, migration or generator twice; the second run changes nothing, leaves no
+     stale file or duplicate entry from an older layout, and never overwrites the user's edits.
+   - Isolation: an optional step (log, metric, ledger, notification) that fails must not break the
+     main path; it needs its own try with a `swallow:` reason.
+   - Tests: for each new rule, would a test fail if you broke it? A test that only runs the code or
+     asserts what was just set proves nothing; name the missing case.
 4. **Confirm.** Open the exact lines for each finding. Drop anything you cannot point at.
 5. **Classify.**
    - BLOCKING: breaks a numeric limit, a layer or contract rule, the task's requirement, or adds an

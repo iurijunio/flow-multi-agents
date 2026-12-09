@@ -20,3 +20,11 @@ test("empty items written in any common way are not suggestions", async () => {
   assert.deepEqual(parseReport(text).suggest, []);
   assert.deepEqual(parseReport(text).minor, []);
 });
+
+test("a pass without evidence is flagged, with evidence it is not", () => {
+  const base = "VERDICT: pass\nBLOCKING:\n- none\nMINOR:\n- none\nSUGGEST:\n- none\n";
+  assert.match(summarize(parseReport(base), "r.md"), /WARNING: pass without EVIDENCE/);
+  const ok = parseReport("VERDICT: pass\nEVIDENCE: npm test -> 12 pass\n");
+  assert.equal(ok.evidence, "npm test -> 12 pass");
+  assert.doesNotMatch(summarize(ok, "r.md"), /WARNING/);
+});
