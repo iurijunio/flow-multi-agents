@@ -26,6 +26,12 @@ test("workers cannot commit or delegate", () => {
   assert.ok(checkWorkerCommand("orca orchestration dispatch --task t"));
 });
 
+test("workers cannot drive the browser, but may read its config", () => {
+  assert.ok(checkWorkerCommand("orca screenshot --url http://localhost"));
+  assert.ok(checkWorkerCommand("npx playwright test"));
+  assert.equal(checkWorkerCommand("cat playwright.config.ts"), null);
+});
+
 test("global config writes ask, project writes pass", () => {
   assert.ok(checkWritePath("C:\\Users\\x\\.config\\opencode\\opencode.json"));
   assert.equal(checkWritePath("C:\\Users\\x\\proj\\.claude\\settings.json"), null);

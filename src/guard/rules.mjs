@@ -1,5 +1,8 @@
 // Hard rules. Text asks; these block. Shared by the Claude Code hook and the Pi extension.
 import { FLOW_CLI } from "../run/paths.mjs";
+import { BROWSER_COMMANDS } from "./browser-commands.mjs";
+
+const BROWSER = new RegExp(`\\borca\\s+(${BROWSER_COMMANDS.join("|")}|browser)\\b|\\b(npx|pnpm|yarn|bunx)\\s+(playwright|puppeteer)\\b|\\bplaywright\\s+test\\b`);
 
 const COORDINATOR_COMMANDS = [
   { pattern: /orchestration\s+worker-start/, effect: "deny", reason: `Use \`${FLOW_CLI} start\`.` },
@@ -13,6 +16,7 @@ const COORDINATOR_COMMANDS = [
 const WORKER_COMMANDS = [
   { pattern: /\bgit\s+(commit|push|reset|clean|checkout|restore|rebase)\b/, reason: "Workers do not change git history." },
   { pattern: /\borca\b.*\b(worker-start|task-create|terminal\s+create)\b|orchestration\s+dispatch\b/, reason: "Workers do not delegate." },
+  { pattern: BROWSER, reason: "Browser testing belongs to the reviewer." },
   { pattern: /(^|[;&|]\s*)(pi|opencode|claude|codex)\s/, reason: "Workers do not start other agents." },
 ];
 

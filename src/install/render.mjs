@@ -1,9 +1,10 @@
 // Generates the per-agent files from the single config.
-import { FLOW_CLI, FLOW_DIR, HOOK_SCRIPT, LIB_DIR } from "../run/paths.mjs";
+import { BROWSER_COMMANDS } from "../guard/browser-commands.mjs";
+import { FLOW_CLI, FLOW_DIR, HOOK_SCRIPT, LIB_DIR, RULES_FILE } from "../run/paths.mjs";
 
 const REVIEWER_COMMANDS = [
-  "orca orchestration *", "orca goto *", "orca snapshot*", "orca screenshot*", "orca click *", "orca fill *",
-  "orca tab *", "git status*", "git diff*", "git log*", "git show*", "npm test*", "npm run test*", "node --test*",
+  "orca orchestration *", ...BROWSER_COMMANDS.map((command) => `orca ${command} *`),
+  "git status*", "git diff*", "git log*", "git show*", "npm test*", "npm run test*", "node --test*",
   `${FLOW_CLI} check*`,
 ];
 
@@ -15,7 +16,7 @@ function shellRules() {
 }
 
 export function renderTemplate(template, variables = {}) {
-  const all = { flowCli: FLOW_CLI, ...variables };
+  const all = { flowCli: FLOW_CLI, rulesFile: RULES_FILE, ...variables };
   return template.replace(/\{\{(\w+)\}\}/g, (_, name) => {
     if (!(name in all)) throw new Error(`unknown template variable: ${name}`);
     return all[name];

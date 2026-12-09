@@ -9,6 +9,7 @@ export const CONFIG_FILE = "config.json";
 export const STANDARDS_FILE = "code-standards.md";
 export const HOOK_SCRIPT = "guard/claude-hook.mjs";
 export const SKILL_DIR = ".claude/skills/flow";
+export const RULES_FILE = ".claude/rules/flow.md";
 export const FLOW_CLI = `node ${FLOW_DIR}/${LIB_DIR}/cli.mjs`;
 
 const STATE_FILE = "state.json";

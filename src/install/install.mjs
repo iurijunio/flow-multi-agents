@@ -2,7 +2,7 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { readConfig } from "../config.mjs";
-import { CONFIG_FILE, FLOW_DIR, GENERATED_IGNORES, LIB_DIR, SKILL_DIR, STANDARDS_FILE } from "../run/paths.mjs";
+import { CONFIG_FILE, FLOW_DIR, GENERATED_IGNORES, LIB_DIR, RULES_FILE, SKILL_DIR, STANDARDS_FILE } from "../run/paths.mjs";
 import { opencodeConfig, piSettings, renderReviewer, renderTemplate, withFlowHook } from "./render.mjs";
 
 const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
@@ -14,6 +14,7 @@ function plannedFiles(source, config) {
     [`${FLOW_DIR}/.gitignore`]: `${GENERATED_IGNORES.join("\n")}\n`,
     [`${FLOW_DIR}/${STANDARDS_FILE}`]: template("code-standards.md"),
     [`${SKILL_DIR}/SKILL.md`]: template("skill.md"),
+    [RULES_FILE]: template("claude-rules.md"),
     ".pi/APPEND_SYSTEM.md": template("implementer.md"),
     ".pi/extensions/flow-guard.ts": template("pi-guard.ts"),
     ".pi/settings.json": json(piSettings(config)),
