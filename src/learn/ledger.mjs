@@ -37,12 +37,13 @@ export function record(root, { agent, kind, text, run }) {
     return "new";
   }
   if (known.runs.includes(run)) return "same-run";
-  Object.assign(known, { count: known.count + 1, runs: [...known.runs, run], status: "open" }); // a promoted fix that recurs failed
+  const status = known.status === "promoted" ? "open" : known.status; // a promoted fix that recurs failed
+  Object.assign(known, { count: known.count + 1, runs: [...known.runs, run], status });
   writeVersioned(ledgerPath(root, agent), { items });
   return "repeat";
 }
 
-export function resolve(root, { agent, id, status, form }) {
+export function resolveItem(root, { agent, id, status, form }) {
   checked(agent);
   if (!["promoted", "rejected"].includes(status)) throw new Error("status must be promoted or rejected");
   if (status === "promoted" && !FORMS.includes(form)) throw new Error(`form must be one of: ${FORMS.join(", ")}`);

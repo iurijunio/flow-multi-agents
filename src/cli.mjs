@@ -4,7 +4,7 @@ import { parseArgs } from "node:util";
 import { initDocs, listFeatures, newFeature, newTask } from "./docs/scaffold.mjs";
 import { harvestSuggestions } from "./learn/harvest.mjs";
 import { learnReport } from "./learn/learn.mjs";
-import { record, resolve } from "./learn/ledger.mjs";
+import { record, resolveItem } from "./learn/ledger.mjs";
 import { runChecks } from "./check/check.mjs";
 import { readConfig } from "./config.mjs";
 import { formatChecks, preflight } from "./preflight/preflight.mjs";
@@ -28,11 +28,20 @@ const fail = (output) => {
 const report = ([id, stage]) => {
   const path = reportPath(root, id, stage);
   const parsed = readReport(path);
-  const noted = harvestSuggestions(root, { run: id, stage, report: parsed });
-  return `${summarize(parsed, path)}${noted ? `\n(${noted} improvement note(s) recorded)` : ""}`;
+  return `${summarize(parsed, path)}${harvestNote(id, stage, parsed)}`;
 };
 
 const currentRunId = () => readCurrentRun(root)?.id;
+
+// The verdict must always reach the coordinator: a ledger problem is shown, not thrown.
+function harvestNote(run, stage, parsed) {
+  try {
+    const noted = harvestSuggestions(root, { run, stage, report: parsed });
+    return noted ? `\n(${noted} improvement note(s) recorded)` : "";
+  } catch (error) {
+    return `\n(improvement ledger not updated: ${error.message})`;
+  }
+}
 
 const COMMANDS = {
   preflight: [0, () => {
@@ -53,7 +62,7 @@ const COMMANDS = {
   note: [3, ([agent, kind, ...words]) => `note ${record(root, { agent, kind, text: words.join(" "), run: currentRunId() ?? "none" })}`],
   learn: [0, () => learnReport(root)],
   resolve: [3, ([agent, id, status, form]) => {
-    resolve(root, { agent, id, status, form });
+    resolveItem(root, { agent, id, status, form });
     return `${id} ${status}`;
   }],
   check: [0, () => {

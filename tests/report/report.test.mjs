@@ -13,3 +13,10 @@ test("summary carries blocking items and suggestions, not minor ones", () => {
 test("report without verdict is rejected", () => {
   assert.throws(() => parseReport("all good"));
 });
+
+test("empty items written in any common way are not suggestions", async () => {
+  const { parseReport } = await import("../../src/report/report.mjs");
+  const text = 'VERDICT: pass\nBLOCKING:\n- none\nMINOR:\n- None.\nSUGGEST:\n- "none"\n';
+  assert.deepEqual(parseReport(text).suggest, []);
+  assert.deepEqual(parseReport(text).minor, []);
+});

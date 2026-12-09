@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { harvestSuggestions } from "../../src/learn/harvest.mjs";
 import { learnReport } from "../../src/learn/learn.mjs";
-import { openItems, readLedger, record, resolve } from "../../src/learn/ledger.mjs";
+import { openItems, readLedger, record, resolveItem } from "../../src/learn/ledger.mjs";
 
 const project = () => {
   const root = mkdtempSync(join(tmpdir(), "ledger-"));
@@ -27,8 +27,8 @@ test("resolving hides the note; a repeat reopens it", () => {
   const root = project();
   note(root, "r1");
   const { id } = openItems(root)[0];
-  assert.throws(() => resolve(root, { agent: "implementer", id, status: "promoted", form: "magic" }), /form must be/);
-  resolve(root, { agent: "implementer", id, status: "promoted", form: "check" });
+  assert.throws(() => resolveItem(root, { agent: "implementer", id, status: "promoted", form: "magic" }), /form must be/);
+  resolveItem(root, { agent: "implementer", id, status: "promoted", form: "check" });
   assert.equal(openItems(root).length, 0);
   note(root, "r2");
   assert.equal(openItems(root).length, 1);
@@ -46,4 +46,13 @@ test("unknown agent or kind is refused", () => {
   const root = project();
   assert.throws(() => record(root, { agent: "x", kind: "suggest", text: "t", run: "r" }), /agent must be/);
   assert.throws(() => record(root, { agent: "reviewer", kind: "x", text: "t", run: "r" }), /kind must be/);
+});
+
+test("a rejected note stays rejected when it repeats", () => {
+  const root = project();
+  note(root, "r1");
+  const { id } = openItems(root)[0];
+  resolveItem(root, { agent: "implementer", id, status: "rejected" });
+  note(root, "r2");
+  assert.equal(openItems(root).length, 0);
 });

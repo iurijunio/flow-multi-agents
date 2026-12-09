@@ -5,11 +5,11 @@ const SECTIONS = ["BLOCKING", "MINOR", "SUGGEST"];
 
 export const REPORT_SHAPE = `VERDICT: pass|fail
 BLOCKING:
-- <file:line - problem, or "none">
+- <file:line - problem, or none>
 MINOR:
-- <item, or "none">
+- <item, or none>
 SUGGEST:
-- <only if you saw a real problem, or a way to save tokens: the automation, rule or script to add; else "none">`;
+- <only if you saw a real problem, or a way to save tokens: the automation, rule or script to add; else none>`;
 
 export function parseReport(text) {
   const verdict = /^VERDICT:\s*(pass|fail)\s*$/im.exec(text)?.[1].toLowerCase();
@@ -19,7 +19,7 @@ export function parseReport(text) {
   for (const line of text.split(/\r?\n/)) {
     const header = SECTIONS.find((name) => line.trim().toUpperCase() === `${name}:`);
     if (header) current = header;
-    else if (current && line.startsWith("- ") && line.trim() !== "- none") lists[current].push(line.slice(2));
+    else if (current && line.startsWith("- ") && !/^-\s*"?none\.?"?\s*$/i.test(line)) lists[current].push(line.slice(2));
   }
   return { verdict, blocking: lists.BLOCKING, minor: lists.MINOR, suggest: lists.SUGGEST };
 }
