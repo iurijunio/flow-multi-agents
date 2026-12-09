@@ -6,6 +6,7 @@ import { ROLE_SKILLS } from "../roles/roles.mjs";
 import { FLOW_CLI } from "../run/paths.mjs";
 import { opencodeUsage } from "../telemetry/opencode.mjs";
 
+const DENIED_COMMANDS = ["git diff --no-index*", "git show *:.env*"];
 const REVIEWER_COMMANDS = [
   "orca orchestration *", "orca skills *", ...BROWSER_COMMANDS.map((command) => `orca ${command} *`),
   "git status*", "git diff*", "git log*", "git show*", "npm test*", "npm run test*", "node --test*",
@@ -13,8 +14,10 @@ const REVIEWER_COMMANDS = [
 ];
 
 // The global opencode-snip plugin may prefix commands with `snip`.
-const shellRules = () => REVIEWER_COMMANDS.flatMap((command) => [command, `snip ${command}`])
-  .map((resource) => `  - { action: shell, resource: "${resource}", effect: allow }`)
+// `git diff --no-index` can print any file, a secret included: denied after the allow list (last match wins).
+const shellRules = () => [...REVIEWER_COMMANDS.flatMap((command) => [command, `snip ${command}`]).map((resource) => [resource, "allow"]),
+  ...DENIED_COMMANDS.flatMap((command) => [command, `snip ${command}`]).map((resource) => [resource, "deny"])]
+  .map(([resource, effect]) => `  - { action: shell, resource: "${resource}", effect: ${effect} }`)
   .join("\n");
 
 // Last match wins: deny the secret files, then allow their committed samples.

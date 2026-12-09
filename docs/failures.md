@@ -39,7 +39,7 @@ fighting a worker launch).
 | Coordinator rules loaded every session though used once | learning and memory moved to `promote-improvement` and `curate-memory` skills read after `close` | skills |
 
 ## Not solved or not yet verified
-- Secret-file guard reads file names only: a search tool pointed at a folder, or a program that loads `.env` itself, is not covered. Shell `rm -rf` in Pi is not blocked (decision, 2026-12-09).
+- Secret-file guard reads file names and command text only (partial by nature). Safer: keep `.env` outside the project tree or protect it with file-system permissions; the guard also misses indirect reads such as `grep -r KEY .` in Pi, and blocks `grep ".env" src` when a `.env` exists. Details: a search tool pointed at a folder, or a program that loads `.env` itself, is not covered. Shell `rm -rf` in Pi is not blocked (decision, 2026-12-09).
 - The `researcher` limit "write only `docs/research/`" is text; the Claude hook is not known to tell a subagent call from the coordinator's. Verify the hook input before making it code.
 - The Claude `researcher` runs as a subagent inside the coordinator's session, so `tokens` counts it under the coordinator; its model is only visible in the session files.
 - Preflight calls each CLI directly, not through Orca: the OpenCode `--prompt` launch problem needs a
