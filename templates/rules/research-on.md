@@ -1,0 +1,1 @@
+- Research (web, docs, comparisons, library choices) goes to your `researcher` agent, not to you: it runs on a cheaper model. It writes `docs/research/<slug>.md`; read only the summary it returns.

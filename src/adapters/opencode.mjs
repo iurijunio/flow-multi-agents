@@ -1,5 +1,6 @@
 // OpenCode as a worker: an agent file with permissions (allow or deny, never ask), default agent, skills.
 import { BROWSER_COMMANDS } from "../guard/browser-commands.mjs";
+import { PROVIDER_MODEL } from "./model-format.mjs";
 import { ROLE_SKILLS } from "../roles/roles.mjs";
 import { FLOW_CLI } from "../run/paths.mjs";
 import { opencodeUsage } from "../telemetry/opencode.mjs";
@@ -25,8 +26,7 @@ function skillRules(role, roleConfig) {
 export const opencode = {
   roles: ["reviewer"],
   generatesFiles: true,
-  modelPattern: /^[^/]+\/.+$/,
-  modelExample: "provider/model",
+  ...PROVIDER_MODEL,
   guard: "permissions (shell and edit allow-list, no questions)",
   skillsDir: ".opencode/skills",
   marker: ".opencode/agents/reviewer.md",

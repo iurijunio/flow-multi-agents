@@ -1,0 +1,1 @@
+- No researcher is configured: keep research short and note sources and dates in `docs/research/<slug>.md`.

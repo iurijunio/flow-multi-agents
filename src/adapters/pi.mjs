@@ -1,11 +1,11 @@
 // Pi as a worker: instructions, guard extension (blocks and redirects TEMP), settings, skills.
 import { piUsage } from "../telemetry/pi.mjs";
+import { PROVIDER_MODEL } from "./model-format.mjs";
 
 export const pi = {
   roles: ["implementer"],
   generatesFiles: true,
-  modelPattern: /^[^/]+\/.+$/,
-  modelExample: "provider/model",
+  ...PROVIDER_MODEL,
   guard: "extension (blocks forbidden commands, redirects TEMP)",
   skillsDir: ".pi/skills",
   marker: ".pi/extensions/flow-guard.ts",

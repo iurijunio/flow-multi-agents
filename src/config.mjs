@@ -20,6 +20,9 @@ export function readConfig(path) {
   const unknown = Object.keys(raw.roles ?? {}).filter((role) => ![...ROLES, ...OPTIONAL_ROLES].includes(role));
   if (unknown.length) throw new Error(`unknown role(s): ${unknown.join(", ")}; roles are ${[...ROLES, ...OPTIONAL_ROLES].join(", ")}`);
   const agents = activeRoles(raw).map((role) => checkRole(raw, role)).filter((agent) => ADAPTERS[agent].generatesFiles && !ADAPTERS[agent].multiRole);
+  if (raw.roles?.researcher && raw.roles.researcher.agent !== raw.roles.coordinator?.agent) {
+    throw new Error("the researcher runs inside the coordinator's session: roles.researcher.agent must equal roles.coordinator.agent");
+  }
   if (new Set(agents).size !== agents.length) throw new Error("each role needs a different agent (their generated files would collide)");
   return { ...DEFAULTS, ...raw, limits: { ...DEFAULTS.limits, ...raw.limits } };
 }

@@ -70,3 +70,13 @@ test("the researcher is optional, takes a model alias on Claude and is refused e
     }
   }
 });
+
+test("the researcher must use the coordinator's agent", () => {
+  const roles = { coordinator: { agent: "other" }, implementer: { agent: "pi", model: "p/m" }, reviewer: { agent: "opencode", model: "p/m" }, researcher: { agent: "claude", model: "haiku" } };
+  const c = config({ version: 2, roles });
+  try {
+    assert.throws(() => readConfig(c.path), /must equal roles.coordinator.agent/);
+  } finally {
+    c.done();
+  }
+});

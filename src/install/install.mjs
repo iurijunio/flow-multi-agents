@@ -11,12 +11,9 @@ import { renderTemplate } from "./template.mjs";
 const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
 
 /** Every generated file, and the JSON merges, for the roles the config assigns. */
-const researchRule = (config) => (config.roles.researcher
-  ? "- Research (web, docs, comparisons, library choices) goes to your `researcher` agent, not to you: it runs on a cheaper model. It writes `docs/research/<slug>.md`; read only the summary it returns."
-  : "- No researcher is configured: keep research short and note sources and dates in `docs/research/<slug>.md`.");
-
 function plan(source, config) {
-  const template = (name, variables) => renderTemplate(readFileSync(join(source, "templates", name), "utf8"), { researchRule: researchRule(config), ...variables });
+  const rule = (name) => readFileSync(join(source, "templates", "rules", name), "utf8").trim();
+  const template = (name, variables) => renderTemplate(readFileSync(join(source, "templates", name), "utf8"), { researchRule: rule(config.roles.researcher ? "research-on.md" : "research-off.md"), ...variables });
   const files = {
     [`${FLOW_DIR}/${CONFIG_FILE}`]: json(config),
     [`${FLOW_DIR}/.gitignore`]: `${GENERATED_IGNORES.join("\n")}\n`,
