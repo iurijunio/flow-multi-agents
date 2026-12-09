@@ -6,7 +6,7 @@ import { ROLE_SKILLS } from "../roles/roles.mjs";
 import { FLOW_CLI } from "../run/paths.mjs";
 import { opencodeUsage } from "../telemetry/opencode.mjs";
 
-const DENIED_COMMANDS = ["git diff --no-index*", "git show *:.env*"];
+const DENIED_COMMANDS = ["git diff --no-index*", ...SECRET_DENY_GLOBS.map((glob) => `git show *:${glob}`)];
 const REVIEWER_COMMANDS = [
   "orca orchestration *", "orca skills *", ...BROWSER_COMMANDS.map((command) => `orca ${command} *`),
   "git status*", "git diff*", "git log*", "git show*", "npm test*", "npm run test*", "node --test*",
