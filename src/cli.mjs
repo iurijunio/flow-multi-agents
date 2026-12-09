@@ -9,6 +9,7 @@ import { closeRun, releaseRun } from "./run/close.mjs";
 import { createRun } from "./run/new-run.mjs";
 import { CONFIG_FILE, SKILL_DIR, reportPath, runTempDir } from "./run/paths.mjs";
 import { startStage } from "./run/start.mjs";
+import { workersOfRun } from "./run/workers.mjs";
 
 const flowDir = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const root = dirname(flowDir);
@@ -43,6 +44,7 @@ const COMMANDS = {
     const problems = runChecks(root, config());
     return problems.length ? fail(problems.join("\n")) : "check ok";
   }],
+  workers: [1, ([id]) => workersOfRun(root, id)],
   close: [1, ([id]) => closeRun(root, id)],
   release: [1, ([id]) => releaseRun(root, id)],
 };

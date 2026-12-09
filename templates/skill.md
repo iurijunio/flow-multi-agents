@@ -31,6 +31,11 @@ One run is active at a time; `close` the previous one first.
 - You do not implement or review. Do not add another reviewer or subagent to the flow.
 - Browser testing belongs to the reviewer only.
 - A failed start or stopped worker: report it and ask. No retry, no manual terminal, no config change.
-- An escalation (permission prompt, stopped worker) goes to the user immediately.
+- A worker permission prompt (escalation with an approval id): refuse it with
+  `orca orchestration deny --dispatch <id> --prompt <approval id> --reason "not allowed by the flow; note it in the report"`
+  and tell the user in one line. Never approve; only the user may.
+- A stopped worker or any other escalation goes to the user immediately.
+- If the user asks whether a worker is stuck, run `{{flowCli}} workers <run>` (one line per worker).
+  Never poll on your own.
 - Talk only when you dispatched, finished or got stuck: one line each, in the user's language.
 - Never read terminals or full reports; use `report`.

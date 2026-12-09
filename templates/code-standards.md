@@ -33,6 +33,12 @@ standard; nothing here is tied to a language, framework or tool.
 - Tests mirror the code folders and obey the same size limits.
 - Documentation records decisions and files, not pasted code.
 
+## Stack
+- Discover the project's stack from its manifests and existing code, and stay inside it. Do not
+  introduce another runtime, language, server or dependency (for example a Python server in a
+  front-end-only project). If something new seems necessary, recommend it under `SUGGEST:`; the user
+  decides.
+
 ## Automation and harness improvements (your duty)
 The harness does not ship project-specific tooling. You do not install it unasked, but you must
 notice its absence and recommend it:

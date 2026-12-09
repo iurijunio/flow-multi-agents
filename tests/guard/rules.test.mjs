@@ -9,6 +9,11 @@ test("coordinator cannot bypass the flow CLI", () => {
   assert.equal(checkCoordinatorCommand("orca orchestration send --to dispatch:d-1"), null);
 });
 
+test("coordinator cannot approve worker prompts", () => {
+  assert.equal(checkCoordinatorCommand("orca orchestration approve --dispatch d --prompt p").effect, "ask");
+  assert.equal(checkCoordinatorCommand("orca orchestration deny --dispatch d --prompt p --reason r"), null);
+});
+
 test("keeping workers open is allowed", () => {
   assert.equal(checkCoordinatorCommand("orca orchestration worker-keep-open --dispatch d-1"), null);
 });

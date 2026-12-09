@@ -6,6 +6,7 @@ const COORDINATOR_COMMANDS = [
   { pattern: /orchestration\s+dispatch\b|--inject\b/, effect: "ask", reason: "Unsupervised dispatch needs user approval." },
   { pattern: /\borca\b.*\bterminal\s+(create|send)\b/, effect: "ask", reason: "Manual terminals need user approval." },
   { pattern: /--user-approved/, effect: "ask", reason: "Confirm you want to retry a failed stage." },
+  { pattern: /orchestration\s+approve\b/, effect: "ask", reason: "Approving a worker permission prompt is the user's call." },
   { pattern: /orchestration\s+reset\b/, effect: "ask", reason: "Reset deletes coordination state." },
 ];
 

@@ -18,6 +18,8 @@ fighting a worker launch).
 | Global config edited mid-task | writes to global agent config ask the user | hook, Pi extension |
 | Specs and reports lost in temp | kept in `.flow/runs/<run>/` | code |
 | No code standard for the implementer | language-neutral core in `.flow/code-standards.md`; `check` enforces file size and project commands; agents recommend project tooling via `SUGGEST:` | code, text |
+| Wrong stack (Python server in a front-end project) | spec obligation, standard section, reviewer blocks new stacks | text |
+| Silent permission prompt in a worker | coordinator denies with a reason and tells the user; `approve` asks the user; `workers` shows state and liveness | hook, text |
 | Context reloaded on every fix | feature: one implementer session per run, fix goes to it; bugfix: one standing session | code |
 
 ## Not solved or not yet verified

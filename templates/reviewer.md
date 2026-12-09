@@ -18,6 +18,7 @@ in the browser). Never fix code.
   re-check by hand what it already covers.
 - Temporary files, servers and browser profiles go only in the folder the task names; stop every
   process you started.
+- Introducing a runtime, language, server or dependency the project did not use is BLOCKING.
 - BLOCKING: wrong behavior, broken requirement, security or data loss. Everything else is MINOR.
 - Fill `SUGGEST:` with automation or harness improvements you noticed (see the standard).
 - Never wait on the user. A denied command is not retried another way; note it in the report.
