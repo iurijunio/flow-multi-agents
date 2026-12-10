@@ -1,8 +1,10 @@
 // The only way work reaches a worker: one attempt, fixed model, always kept open for the user.
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { run, tail } from "../proc.mjs";
 import { findDispatchId, summarizeReceipt } from "./receipt.mjs";
-import { specPath } from "./paths.mjs";
+import { adapterOf } from "../adapters/index.mjs";
+import { NEUTRAL_SKILLS_DIR, roleFile, specPath } from "./paths.mjs";
 import { remembersStanding, reusableDispatch } from "./sessions.mjs";
 import { clearStandingSession, readStandingDispatch, writeStandingDispatch } from "./standing-session.mjs";
 import { columnForStage, setColumn } from "./board.mjs";
@@ -29,13 +31,21 @@ function launch({ root, state, stage, role, specFile }) {
   return { ...result, dispatchId: findDispatchId(result.output) };
 }
 
+/** A tool without its own role file for this role gets the role text inside the spec. */
+function roleText(root, config, role) {
+  if (adapterOf(config, role).roles.includes(role)) return "";
+  const file = join(root, roleFile(role));
+  if (!existsSync(file)) return "";
+  return `${readFileSync(file, "utf8").trim()}\n\nThe skills named above are files in ${NEUTRAL_SKILLS_DIR}/<name>.md; read one when its situation applies.`
+}
+
 export function startStage({ root, id, stage, taskFile, config, userApproved }) {
   const state = readState(root, id);
   const refusal = stageRefusal(state.stages, stage, userApproved);
   if (refusal) return { ok: false, output: refusal };
 
   const specFile = specPath(root, id, stage);
-  writeFileSync(specFile, buildSpec(root, id, stage, readFileSync(taskFile, "utf8")));
+  writeFileSync(specFile, buildSpec(root, id, stage, readFileSync(taskFile, "utf8"), roleText(root, config, STAGES[stage].role)));
   const result = launch({ root, state, stage, role: config.roles[STAGES[stage].role], specFile });
 
   writeState(root, id, recordStage(state, { stage, started: result.ok, dispatchId: result.dispatchId }));

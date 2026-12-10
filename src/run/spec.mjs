@@ -2,8 +2,8 @@
 import { REPORT_SHAPE } from "../report/report.mjs";
 import { FLOW_CLI, FLOW_DIR, STANDARDS_FILE, reportPath, runTempDir } from "./paths.mjs";
 
-export function buildSpec(root, id, stage, task) {
-  return `${task.trim()}
+export function buildSpec(root, id, stage, task, roleText = "") {
+  return `${roleText ? `${roleText.trim()}\n\n` : ""}${task.trim()}
 
 ## Obligations
 - Follow ${FLOW_DIR}/${STANDARDS_FILE}. Before reporting, run \`${FLOW_CLI} check\`: the implementer fixes what it lists, the reviewer

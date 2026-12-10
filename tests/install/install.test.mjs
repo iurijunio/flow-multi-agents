@@ -22,7 +22,8 @@ test("install generates files, keeps existing ones, hooks once, one AGENTS.md bl
       ".pi/skills/surgical-change/SKILL.md", ".opencode/skills/architecture-review/SKILL.md", ".flow/skills/humanize.md"];
     for (const file of files) assert.doesNotMatch(read(target, file), /\{\{/, file);
     assert.doesNotMatch(read(target, ".flow/code-standards.md"), /ruff|pyproject/);
-    assert.equal(read(target, ".claude/rules/flow.md"), read(target, ".flow/coordinator.md"));
+    assert.match(read(target, ".claude/rules/flow.md"), /\.flow\/coordinator\.md/);
+    assert.ok(read(target, ".claude/rules/flow.md").length < 400);
     const agents = read(target, "AGENTS.md");
     assert.match(agents, /^# My project/);
     assert.equal(agents.split("flow:begin").length, 2);

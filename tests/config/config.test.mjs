@@ -32,8 +32,6 @@ test("an agent must support the role, and roles need different agents", () => {
   const write = (roles) => config({ version: 2, roles });
   const cases = [
     [{ ...base, coordinator: { agent: "pi" } }, /no adapter for the coordinator role/],
-    [{ ...base, reviewer: { agent: "pi", model: "p/m" } }, /no adapter for the reviewer role/],
-    [{ ...base, implementer: { agent: "opencode", model: "p/m" } }, /no adapter for the implementer role/],
   ];
   for (const [roles, expected] of cases) {
     const c = write(roles);
@@ -76,6 +74,15 @@ test("the researcher must use the coordinator's agent", () => {
   const c = config({ version: 2, roles });
   try {
     assert.throws(() => readConfig(c.path), /must equal roles.coordinator.agent/);
+  } finally {
+    c.done();
+  }
+});
+
+test("any agent may be a worker, even without its own role file", () => {
+  const c = config({ version: 2, roles: { coordinator: { agent: "claude" }, implementer: { agent: "claude", model: "sonnet" }, reviewer: { agent: "other", model: "any" } } });
+  try {
+    assert.equal(readConfig(c.path).roles.implementer.agent, "claude");
   } finally {
     c.done();
   }

@@ -64,3 +64,4 @@ fighting a worker launch).
 - `.flow/config.json` is written by the installer, not by `config.mjs`; `checks` and `limits` are not validated.
 - `templates/code-standards.md` was derived by hand from `~/.claude/standards/code-standards.md`
   (2026-12-09); reconcile when the global one changes.
+| Workers limited to the one tool each adapter was tested with (Pi implements, OpenCode reviews), against the goal of free agent choice | any agent may be a worker; role text goes in the spec when the tool has no role file; `.claude/rules/flow.md` is a short pointer so a Claude worker does not load the coordinator rules; `preflight` reports roles without a role-specific guard. Verified live with Claude haiku as implementer and Claude sonnet as reviewer. Not covered: the reviewer's "no edits" rule and the implementer's shell limits are text only for those combinations | code + instructions |

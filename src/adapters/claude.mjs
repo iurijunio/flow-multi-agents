@@ -13,6 +13,11 @@ export function withFlowHook(settings) {
   return { ...settings, hooks: { ...settings.hooks, PreToolUse: [...existing, entry] } };
 }
 
+// Not the full rules: a Claude worker in this project must not load the coordinator's instructions.
+const POINTER = `If you are the flow coordinator (the user opened this session to run the flow), read \`${FLOW_DIR}/coordinator.md\` before acting and follow it.
+If you were started with a task spec (a worker), ignore this file.
+`;
+
 export const claude = {
   roles: ["coordinator", "researcher"],
   generatesFiles: true,
@@ -20,6 +25,7 @@ export const claude = {
   modelPattern: /^[a-z][a-z0-9.-]*$/,
   modelExample: "a model alias such as haiku",
   guard: "PreToolUse hook (denies worker-start and other forbidden commands, asks on risky ones)",
+  baseGuard: "the PreToolUse hook still applies",
   skillsDir: null,
   marker: null,
   usage: claudeUsage,
@@ -37,6 +43,6 @@ export const claude = {
       const agent = template("adapters/claude-researcher.md", { researcherModel: roleConfig.model, roleBody: body.trim() });
       return { files: { ".claude/agents/researcher.md": agent }, merges: {} };
     }
-    return { files: { ".claude/rules/flow.md": body }, merges: { ".claude/settings.json": withFlowHook } };
+    return { files: { ".claude/rules/flow.md": POINTER }, merges: { ".claude/settings.json": withFlowHook } };
   },
 };

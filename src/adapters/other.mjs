@@ -5,6 +5,7 @@ export const other = {
   modelPattern: /./,
   modelExample: "anything",
   guard: "none (instructions only; nothing blocks a forbidden command)",
+  baseGuard: "nothing blocks a forbidden command",
   skillsDir: null,
   marker: null,
   usage: () => null,

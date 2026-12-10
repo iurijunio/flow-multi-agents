@@ -3,6 +3,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, write
 import { dirname, join } from "node:path";
 import { adapterOf } from "../adapters/index.mjs";
 import { readConfig } from "../config.mjs";
+import { roleFile } from "../run/paths.mjs";
 import { COORDINATOR_FILE, CONFIG_FILE, FLOW_DIR, GENERATED_IGNORES, LIB_DIR, STANDARDS_FILE, TEMPLATES_DIR } from "../run/paths.mjs";
 import { upsertAgentsBlock } from "./agents-block.mjs";
 import { activeRoles, neutralSkillFiles, skillFiles } from "../roles/roles.mjs";
@@ -25,6 +26,7 @@ function plan(source, config) {
   for (const role of activeRoles(config)) {
     const adapter = adapterOf(config, role);
     const body = template(role === "coordinator" ? "coordinator.md" : `roles/${role}.md`);
+    if (!adapter.roles.includes(role)) files[roleFile(role)] = body; // sent inside the spec: the tool has no role file of its own
     const out = adapter.render({ role, roleConfig: config.roles[role], body, template });
     Object.assign(files, out.files);
     Object.assign(merges, out.merges);

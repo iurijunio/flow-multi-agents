@@ -88,7 +88,10 @@ Then open a fresh coordinator session in Orca, in the project, and ask it to run
 ```
 
 - `researcher` is optional and must use the coordinator's agent (it runs inside that session).
-- An agent with no adapter for a role is rejected when the config is read.
+- Any agent can be the implementer or the reviewer, even the same one in both (for example Claude with
+  different models). A tool with its own role file and guard for that role (Pi implementer, OpenCode
+  reviewer) uses them; for any other combination the role text travels inside the worker's spec and
+  `preflight` says the role has no role-specific guard. The coordinator and researcher need an adapter.
 - `node .flow/lib/cli.mjs preflight` makes one real call per role, shows the resolved model version
   and prints what hard guard each role really has.
 
