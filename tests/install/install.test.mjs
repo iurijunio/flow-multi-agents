@@ -44,3 +44,20 @@ test("install generates files, keeps existing ones, hooks once, one AGENTS.md bl
     rmSync(target, { recursive: true, force: true });
   }
 });
+
+test("update replaces a file that differs from the template; the default keeps it", () => {
+  const target = mkdtempSync(join(tmpdir(), "flow-test-"));
+  try {
+    install(source, target);
+    const file = join(target, ".flow", "coordinator.md");
+    const original = readFileSync(file, "utf8");
+    writeFileSync(file, "edited\n");
+    assert.deepEqual(install(source, target), [file]);
+    assert.equal(readFileSync(file, "utf8"), "edited\n");
+    assert.deepEqual(install(source, target, { update: true }), [file]);
+    assert.equal(readFileSync(file, "utf8"), original);
+    assert.deepEqual(install(source, target, { update: true }), []);
+  } finally {
+    rmSync(target, { recursive: true, force: true });
+  }
+});

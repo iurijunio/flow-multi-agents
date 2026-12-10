@@ -53,7 +53,8 @@ flowchart TD
 ## Install into a project
 
 ```
-node bin/install.mjs <project-dir>
+node bin/install.mjs <project-dir>            # keeps files you changed and lists those that differ from the new templates
+node bin/install.mjs <project-dir> --update   # replaces the listed files; commit first, then review with git diff
 ```
 
 This writes, into the project:
