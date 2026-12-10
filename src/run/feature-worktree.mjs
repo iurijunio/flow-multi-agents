@@ -13,9 +13,15 @@ export const requiredFiles = (config) => [
   ...CORE, ...ROLES.map((role) => markerOf(config, role)).filter(Boolean),
 ];
 
+/** Orca starts a worktree from the remote main by default, which hides commits not pushed yet; start from the local HEAD. */
+export function baseArgs(root) {
+  const head = run("git", ["rev-parse", "HEAD"], { cwd: root });
+  return head.ok && /^[0-9a-f]{40}$/.test(head.stdout.trim()) ? ["--base-branch", head.stdout.trim()] : [];
+}
+
 /** Returns { path, selector } of the new worktree. */
 export function createFeatureWorktree(root, id) {
-  const result = run("orca", ["worktree", "create", "--name", id, "--branch", `feature/${id}`, "--no-parent", "--json"], { cwd: root, timeoutMs: 300_000 });
+  const result = run("orca", ["worktree", "create", "--name", id, "--branch", `feature/${id}`, "--no-parent", ...baseArgs(root), "--json"], { cwd: root, timeoutMs: 300_000 });
   if (!result.ok) throw new Error(`worktree create failed: ${tail(result.output, 3)}`);
   const path = parseWorktreePath(result.stdout);
   if (!path) throw new Error(`worktree/branch feature/${id} may exist but its path was not readable; remove it with: orca worktree rm --worktree name:${id} --force --delete-branch`);
