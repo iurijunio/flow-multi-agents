@@ -10,8 +10,8 @@ one feature at a time through three roles, each played by the AI coding agent yo
 An optional **researcher** (a cheap-model subagent) answers web and docs questions so the coordinator's
 expensive model does not.
 
-Today: Claude Code coordinates, Pi implements and
-[OpenCode](https://opencode.ai) reviews. Any other coordinator can run on instructions alone.
+Claude Code, Pi and [OpenCode](https://opencode.ai) have adapters. Any of them can implement or review
+(see [Agent combinations](#agent-combinations)); any other agent can run a worker role on instructions alone.
 
 ## Why
 
@@ -62,9 +62,10 @@ This writes, into the project:
 |---|---|
 | `.flow/` | CLI (`lib/`), config, coordinator instructions, code standard, doc templates, neutral skills |
 | `AGENTS.md` | a marked block that points the coordinator to `.flow/coordinator.md` |
-| `.claude/` | coordinator rules, the guard hook, the optional `researcher` subagent |
-| `.pi/` | implementer instructions, guard extension, skills |
-| `.opencode/`, `opencode.json` | reviewer agent with permissions, skills |
+| `.claude/` | a short pointer to the coordinator instructions, the guard hook, the optional `researcher` subagent |
+| `.pi/` | guard extension, skills (only if Pi plays a worker role) |
+| `.opencode/`, `opencode.json` | the agent file with permissions for the role OpenCode plays, skills |
+| `.flow/roles/` | role text for tools that receive it in the spec instead of a file of their own |
 
 Installing again refreshes `.flow/lib`; generated files you changed are kept (delete one to regenerate it).
 
@@ -89,11 +90,34 @@ Then open a fresh coordinator session in Orca, in the project, and ask it to run
 
 - `researcher` is optional and must use the coordinator's agent (it runs inside that session).
 - Any agent can be the implementer or the reviewer, even the same one in both (for example Claude with
-  different models). A tool with its own role file and guard for that role (Pi implementer, OpenCode
-  reviewer) uses them; for any other combination the role text travels inside the worker's spec and
-  `preflight` says the role has no role-specific guard. The coordinator and researcher need an adapter.
+  different models). See [Agent combinations](#agent-combinations) for what each tool guards.
+- The coordinator and the researcher need an adapter (Claude Code today).
 - `node .flow/lib/cli.mjs preflight` makes one real call per role, shows the resolved model version
   and prints what hard guard each role really has.
+
+## Agent combinations
+
+Pick any agent for each worker role in `harness.config.json`. What differs is how hard the role's rules
+are enforced, and each tool's limit:
+
+| Tool | Coordinator | Implementer | Reviewer | Guard for a worker role | Limit |
+|---|---|---|---|---|---|
+| Claude Code | yes (+ researcher) | yes | yes | PreToolUse hook; applies the rules of the role of the terminal | any number of roles, with different models |
+| Pi | no | yes | yes | one extension; applies the rules of the role of the terminal | both roles allowed |
+| OpenCode | no | yes | yes | agent file with permissions for the role | one worker role per project (its default agent is a single file) |
+| other agent | instructions only | instructions only | instructions only | none: the role text travels in the spec | nothing blocks a forbidden command |
+
+Examples that work: Claude for all three roles (say `opus` coordinating, `haiku` implementing, `sonnet`
+reviewing); Pi implements and OpenCode reviews; OpenCode implements and Pi reviews; Claude coordinates
+and any other agent reviews, unguarded. A role without a guard of its own is listed by `preflight`.
+
+The role text of a worker travels in the spec for Claude, Pi and any other agent, and in the agent file
+for OpenCode. The guards tell a worker from the coordinator by its terminal, which `start` records.
+Exercised end to end on Orca: Claude in all three roles, Pi implementing with OpenCode reviewing, and
+OpenCode implementing with Pi reviewing. The other combinations have code and tests but have not been run
+live. Known holes: a reviewer on Claude or Pi can still write files with an interpreter (`node -e`),
+and OpenCode permissions are glob patterns, so an unusual way to chain commands may slip past them;
+see `docs/failures.md`.
 
 ## What is enforced, and where
 
@@ -102,7 +126,6 @@ Then open a fresh coordinator session in Orca, in the project, and ask it to run
 | Coordinator cannot start workers by hand; risky Orca commands ask you | Claude Code PreToolUse hook |
 | Implementer cannot commit, delegate, drive the browser, start other agents | Pi extension, Claude hook, OpenCode permissions |
 | Reviewer writes only its report and changes nothing in the project | OpenCode permissions, Claude hook, Pi extension (the hook and the extension tell the role by the worker's terminal) |
-| Reviewer cannot edit code, only write its report; no questions | OpenCode permissions |
 | No agent reads secret files (`.env`, `<name>.env`; samples allowed) | hook, extension, permissions |
 | Writes to global agent config ask you | hook, extension |
 | One attempt per stage; one fix round; no second review | CLI |
@@ -147,7 +170,8 @@ See [`AGENTS.md`](AGENTS.md) for the layout and the rules for changing the harne
 ## Status
 
 Verified end to end on Orca with Claude Code, Pi and OpenCode on Windows: feature worktree, board
-columns, guards, reports, token report, memory curation. Not yet verified: the automatic wake-up of a
-coordinator when a worker finishes, the fix stage with the newer skills, other agents. Token
+columns, guards, reports, token report, memory curation, and the automatic wake-up of a Claude
+coordinator when a worker finishes. Not yet verified: the fix stage with the newer skills, agents without
+an adapter, every combination of tools (see above). Token
 attribution is by working folder and run window, and the OpenCode data path of Orca is mapped for
 Windows only.
