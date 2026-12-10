@@ -1,1 +1,1 @@
-- No researcher is configured: keep research short and note sources and dates in `docs/research/<slug>.md`.
+- No researcher is configured: keep each research file to at most 40 lines and note sources and dates in `docs/research/<slug>.md`.
