@@ -142,7 +142,7 @@ All through `node .flow/lib/cli.mjs <command>`:
 `close`, `branches [run]` (branches and worktrees with the next step for each), `tokens`, `learn`, `resolve`, `note`, `memory`, `remember`, `release`.
 
 The coordinator uses them; you rarely need to. `tokens <run>` shows usage per role, read from each
-tool's own data, with the models seen. `memory` shows `docs/memory.md` with line numbers (40 lines max).
+tool's own data, with the models seen. `check` runs on the changed files: it fails on files over the size limit, on personal data (home paths, this machine's user name, host name and git e-mail), and on hand-made config files with no `.example` model; it warns on fixed dates, IPs and hosts. Tests are exempt; `static-ok: <reason>` marks a real constant. `memory` shows `docs/memory.md` with line numbers (40 lines max).
 
 ## Learning
 

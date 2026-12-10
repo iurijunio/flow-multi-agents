@@ -33,6 +33,21 @@ standard; nothing here is tied to a language, framework or tool.
 - Tests mirror the code folders and obey the same size limits.
 - Documentation records decisions and files, not pasted code.
 
+## Nothing tied to one day, machine or setup
+- Ask of every literal in code and docs: does it still work tomorrow, on another machine, for another
+  person, after a small change elsewhere? What changes with the date, host, user, path, port, account,
+  data volume or environment comes from the clock, configuration, an argument or the environment,
+  never typed in.
+- Paths are relative to the project. No home folder, user name, host name or e-mail in any file.
+- A file a person must create by hand (secrets, local settings) has a model beside it with
+  placeholder values: `.env.example`, `settings.example.json`.
+- A deliberate constant gets `static-ok: <reason>` on its line. Tests are exempt.
+- `check` blocks personal data, secrets written in files and hand-made files without a model, and warns
+  about fixed dates, years, timestamps, IP addresses, hosts, ports and absolute paths. It cannot see
+  the rest; judge it yourself.
+- Lists and limits that belong in configuration (instruments, time zone, thresholds, tolerances) are
+  not scattered through the code: one named place, read from configuration.
+
 ## Stack
 - Discover the project's stack from its manifests and existing code, and stay inside it. Do not
   introduce another runtime, language, server or dependency (for example a Python server in a
