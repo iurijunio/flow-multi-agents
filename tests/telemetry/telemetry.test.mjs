@@ -64,3 +64,10 @@ test("the report says so when a run has no start time, and a failing reader does
   const text = tokensReport("/definitely/not/a/project", { startedAt: 1 }, { roles: { coordinator: { agent: "claude" }, implementer: { agent: "pi" }, reviewer: { agent: "opencode" } } });
   assert.match(text, /coordinator/);
 });
+
+test("roles of the same tool in the same folder are one row, not three copies", () => {
+  const config = { roles: { coordinator: { agent: "claude" }, implementer: { agent: "claude", model: "haiku" }, reviewer: { agent: "claude", model: "sonnet" } } };
+  const lines = tokensReport("C:/nowhere/p", { startedAt: 1, kind: "bugfix", stages: [] }, config).split("\n");
+  assert.equal(lines.length, 1);
+  assert.match(lines[0], /coordinator \+ implementer \+ reviewer \(claude, same tool and folder: counted once\)/);
+});

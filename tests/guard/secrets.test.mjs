@@ -59,3 +59,11 @@ test("the Claude hook asks for Read and Grep on a secret, passes the rest, and w
   assert.equal(hook({}), "");
   for (const tool of ["Read", "Grep", "Edit", "Write", "Bash", "PowerShell"]) assert.ok(HOOK_MATCHER.split("|").includes(tool), tool);
 });
+
+test("the Claude hook asks to write global agent config but lets it be read", () => {
+  const path = "C:\\Users\\someone\\.claude\\standards\\code-standards.md";
+  const decision = (tool_name) => spawnSync("node", [HOOK], { input: JSON.stringify({ tool_name, tool_input: { file_path: path } }), encoding: "utf8" }).stdout;
+  assert.match(decision("Write"), /"ask"/);
+  assert.match(decision("Edit"), /"ask"/);
+  assert.equal(decision("Read"), "");
+});

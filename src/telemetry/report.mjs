@@ -13,16 +13,28 @@ function line(label, read) {
   }
 }
 
-/** `state` is the run state; `config` the harness config. The coordinator works in the project root. */
+/**
+ * `state` is the run state; `config` the harness config. A tool's data is read per folder, so roles
+ * that share an agent and a folder (same tool in a bugfix, which stays in the project root) cannot be
+ * told apart: they become one row, counted once.
+ */
 export function tokensReport(root, state, config) {
   if (!state.startedAt) return "run has no start time (created before token tracking); nothing to report";
   const window = { since: state.startedAt, until: state.closedAt ?? Infinity };
-  const rowOf = (role) => line(`${role} (${config.roles[role].agent})`, () => adapterOf(config, role).usage(role === "coordinator" ? root : state.worktree?.path ?? root, window));
-  const coordinator = rowOf("coordinator");
-  const workers = ROLES.filter((role) => role !== "coordinator").map(rowOf);
-  const rows = [coordinator, ...workers];
-  const workerTotal = workers.reduce((sum, row) => sum + (row.usage ? billable(row.usage) : 0), 0);
-  const hint = coordinator.usage && workerTotal > 0 && billable(coordinator.usage) > workerTotal
+  const folderOf = (role) => (role === "coordinator" ? root : state.worktree?.path ?? root);
+  const groups = new Map();
+  for (const role of ROLES) {
+    const key = `${config.roles[role].agent}|${folderOf(role).toLowerCase()}`;
+    groups.set(key, [...(groups.get(key) ?? []), role]);
+  }
+  const rows = [...groups.values()].map((roles) => {
+    const [first] = roles;
+    const label = `${roles.join(" + ")} (${config.roles[first].agent}${roles.length > 1 ? ", same tool and folder: counted once" : ""})`;
+    return { roles, ...line(label, () => adapterOf(config, first).usage(folderOf(first), window)) };
+  });
+  const coordinator = rows.find((row) => row.roles[0] === "coordinator");
+  const workerTotal = rows.filter((row) => row !== coordinator).reduce((sum, row) => sum + (row.usage ? billable(row.usage) : 0), 0);
+  const hint = coordinator.usage && coordinator.roles.length === 1 && workerTotal > 0 && billable(coordinator.usage) > workerTotal
     ? ["HINT: the coordinator used more tokens than all workers; check long reads, repeated reports or work done by hand, then `note coordinator tokens <what>`."]
     : [];
   return [...rows.map((row) => row.text), ...hint].join("\n");
