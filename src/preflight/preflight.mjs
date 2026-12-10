@@ -14,7 +14,7 @@ export function preflight(root, config) {
     const adapter = adapterOf(config, name);
     const owned = adapter.roles.includes(name);
     checks.push({ name: `${name} guard (${role.agent}): ${owned || name === "coordinator" ? adapter.guard : `no role-specific guard; ${adapter.baseGuard ?? "instructions in the spec only"}`}`, ok: true, detail: "" });
-    const call = adapter.probe?.(role, PROBE_TOKEN, owned);
+    const call = adapter.probe?.(role, PROBE_TOKEN, owned ? name : null);
     if (!call) continue;
     const result = run(call[0], call[1], { cwd: root, timeoutMs: 90_000 });
     const resolved = adapter.resolvedModel?.(result.stdout);

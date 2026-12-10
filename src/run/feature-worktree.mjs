@@ -1,7 +1,7 @@
 // A feature runs in its own Orca worktree and branch. Created once, when the run begins.
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { adapterOf } from "../adapters/index.mjs";
+import { markerOf } from "../adapters/index.mjs";
 import { ROLES } from "../roles/roles.mjs";
 import { run, tail } from "../proc.mjs";
 import { CONFIG_FILE, FLOW_CLI, FLOW_DIR, LIB_DIR, STANDARDS_FILE } from "./paths.mjs";
@@ -10,7 +10,7 @@ const CORE = [join(FLOW_DIR, LIB_DIR, "cli.mjs"), join(FLOW_DIR, CONFIG_FILE), j
 
 /** Core files plus the file each worker adapter needs in the worktree. */
 export const requiredFiles = (config) => [
-  ...CORE, ...ROLES.map((role) => adapterOf(config, role).marker).filter(Boolean),
+  ...CORE, ...ROLES.map((role) => markerOf(config, role)).filter(Boolean),
 ];
 
 /** Returns { path, selector } of the new worktree. */

@@ -87,3 +87,16 @@ test("any agent may be a worker, even without its own role file", () => {
     c.done();
   }
 });
+
+test("OpenCode can implement and Pi can review, but OpenCode cannot play both roles", () => {
+  const base = { coordinator: { agent: "claude" } };
+  const ok = config({ version: 2, roles: { ...base, implementer: { agent: "opencode", model: "p/m" }, reviewer: { agent: "pi", model: "p/m" } } });
+  const both = config({ version: 2, roles: { ...base, implementer: { agent: "opencode", model: "p/m" }, reviewer: { agent: "opencode", model: "p/m" } } });
+  try {
+    assert.equal(readConfig(ok.path).roles.implementer.agent, "opencode");
+    assert.throws(() => readConfig(both.path), /different agent/);
+  } finally {
+    ok.done();
+    both.done();
+  }
+});
