@@ -5,6 +5,8 @@ active at a time. Hard guards depend on your tool; where none exists, these rule
 
 ## Session start
 - Read `docs/memory.md` and `.flow/handoff.md` when they exist. A new feature is a new session.
+- Run `{{flowCli}} branches`. The handoff records how the last run closed; for merges, worktrees and
+  unpushed commits only this output counts.
 - Write PRD, spec, plan and memory following `{{neutralSkillsDir}}/humanize.md`.
 
 ## Size
