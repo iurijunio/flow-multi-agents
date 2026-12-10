@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
+import { execFileSync } from "node:child_process";
 import { install } from "../../src/install/install.mjs";
 import { reportPath } from "../../src/run/paths.mjs";
 
@@ -57,6 +58,49 @@ test("update replaces a file that differs from the template; the default keeps i
     assert.deepEqual(install(source, target, { update: true }), [file]);
     assert.equal(readFileSync(file, "utf8"), original);
     assert.deepEqual(install(source, target, { update: true }), []);
+  } finally {
+    rmSync(target, { recursive: true, force: true });
+  }
+});
+
+test("a reinstall, even with update, keeps the checks and limits the project decided", () => {
+  const target = mkdtempSync(join(tmpdir(), "flow-test-"));
+  try {
+    install(source, target);
+    const file = join(target, ".flow", "config.json");
+    const config = { ...JSON.parse(readFileSync(file, "utf8")), checks: ["npm test"], limits: { maxFileLines: 300 } };
+    writeFileSync(file, `${JSON.stringify(config, null, 2)}\n`);
+    assert.deepEqual(install(source, target, { update: true }), []);
+    assert.deepEqual(JSON.parse(readFileSync(file, "utf8")), config);
+  } finally {
+    rmSync(target, { recursive: true, force: true });
+  }
+});
+
+test("reinstall keeps a \"none\" decision and rejects an invalid one before writing it", () => {
+  const target = mkdtempSync(join(tmpdir(), "flow-test-"));
+  try {
+    install(source, target);
+    const file = join(target, ".flow", "config.json");
+    const save = (checks) => writeFileSync(file, JSON.stringify({ ...JSON.parse(readFileSync(file, "utf8")), checks }));
+    save("none: documents only");
+    install(source, target, { update: true });
+    assert.equal(JSON.parse(readFileSync(file, "utf8")).checks, "none: documents only");
+    save("npm test");
+    assert.throws(() => install(source, target, { update: true }), /checks must be/);
+  } finally {
+    rmSync(target, { recursive: true, force: true });
+  }
+});
+
+test("the installed check passes and warns while the project has no checks", () => {
+  const target = mkdtempSync(join(tmpdir(), "flow-test-"));
+  try {
+    execFileSync("git", ["init", "-q"], { cwd: target });
+    install(source, target);
+    const output = execFileSync(process.execPath, [join(target, ".flow", "lib", "cli.mjs"), "check"], { cwd: target, encoding: "utf8" });
+    assert.match(output, /^check ok/);
+    assert.match(output, /warning: no project checks/);
   } finally {
     rmSync(target, { recursive: true, force: true });
   }

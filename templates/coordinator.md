@@ -35,6 +35,11 @@ active at a time. Hard guards depend on your tool; where none exists, these rule
     comparisons are a table; a flow of steps is a numbered list or a mermaid diagram.
   - At most 15 lines. Longer detail goes to a file (`docs/` or `.flow/runs/<run>/`) and you give the path.
 
+## Project checks
+- `check` or `close` warns "no project checks": add to the next task's done-when "under `SUGGEST:`, give
+  the commands that build and test this project, each one run once". Show them to the user and ask.
+- `.flow/config.json` gets `checks` only after the user answers: the commands, or `"none: <reason>"`.
+
 ## Procedure
 0. Spec first. Commit docs/ before `new`: the feature worktree starts from the last commit. New
    project: `{{flowCli}} docs-init`, then fill `docs/prd.md` and `docs/constitution.md` with the user
