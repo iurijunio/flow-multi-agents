@@ -139,7 +139,7 @@ file names and command text, so it is partial by nature; see the limits in `docs
 All through `node .flow/lib/cli.mjs <command>`:
 
 `preflight`, `docs-init`, `feature`, `task`, `features`, `new`, `start`, `report`, `workers`, `check`,
-`close`, `tokens`, `learn`, `resolve`, `note`, `memory`, `remember`, `release`.
+`close`, `branches [run]` (branches and worktrees with the next step for each), `tokens`, `learn`, `resolve`, `note`, `memory`, `remember`, `release`.
 
 The coordinator uses them; you rarely need to. `tokens <run>` shows usage per role, read from each
 tool's own data, with the models seen. `memory` shows `docs/memory.md` with line numbers (40 lines max).
