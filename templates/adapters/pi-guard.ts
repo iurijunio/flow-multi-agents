@@ -1,7 +1,7 @@
 // For Orca-managed Pi sessions only: sends temp files to the run folder and blocks what the
 // implementer role must never do.
-import { checkSecretPath, checkWorkerCommand, checkWritePath } from "../../.flow/lib/guard/rules.mjs";
-import { readCurrentRun } from "../../.flow/lib/run/current-run.mjs";
+import { checkWorkerCall } from "../../.flow/lib/guard/rules.mjs";
+import { readCurrentRun, roleOfTerminal } from "../../.flow/lib/run/current-run.mjs";
 
 export default function (pi) {
   pi.on("session_start", () => {
@@ -14,7 +14,8 @@ export default function (pi) {
     if (!process.env.ORCA_PANE_KEY) return;
     const input = event.input ?? {};
     const path = input.path ?? input.file_path ?? "";
-    const verdict = input.command ? checkWorkerCommand(input.command) : checkSecretPath(path) ?? (isWrite(event) && checkWritePath(path));
+    const role = roleOfTerminal(process.cwd(), process.env.ORCA_TERMINAL_HANDLE) ?? "implementer";
+    const verdict = checkWorkerCall({ role, run: readCurrentRun(process.cwd()), command: input.command, path, isWrite: isWrite(event) });
     if (verdict) return { block: true, reason: verdict.reason };
   });
 }

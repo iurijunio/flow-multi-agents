@@ -14,6 +14,8 @@ export function findDispatchId(output) {
   return parseJsonLine(output)?.dispatchId ?? /dispatch_?id"?\s*[:=]\s*"?([\w-]+)/i.exec(output)?.[1] ?? null;
 }
 
+export const findTerminal = (output) => parseJsonLine(output)?.terminal ?? null;
+
 export function summarizeReceipt(output) {
   const receipt = parseJsonLine(output);
   const warnings = output.split(/\r?\n/).filter((line) => line.startsWith("warning:"));

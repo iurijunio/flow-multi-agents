@@ -100,7 +100,8 @@ Then open a fresh coordinator session in Orca, in the project, and ask it to run
 | Rule | Enforced by |
 |---|---|
 | Coordinator cannot start workers by hand; risky Orca commands ask you | Claude Code PreToolUse hook |
-| Implementer cannot commit, delegate, drive the browser, start other agents | Pi extension |
+| Implementer cannot commit, delegate, drive the browser, start other agents | Pi extension, Claude hook |
+| Reviewer writes only its report and changes nothing in the project | OpenCode permissions, Claude hook, Pi extension (the hook and the extension tell the role by the worker's terminal) |
 | Reviewer cannot edit code, only write its report; no questions | OpenCode permissions |
 | No agent reads secret files (`.env`, `<name>.env`; samples allowed) | hook, extension, permissions |
 | Writes to global agent config ask you | hook, extension |

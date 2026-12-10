@@ -2,7 +2,8 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { run, tail } from "../proc.mjs";
-import { findDispatchId, summarizeReceipt } from "./receipt.mjs";
+import { setWorker } from "./current-run.mjs";
+import { findDispatchId, findTerminal, summarizeReceipt } from "./receipt.mjs";
 import { adapterOf } from "../adapters/index.mjs";
 import { NEUTRAL_SKILLS_DIR, roleFile, specPath } from "./paths.mjs";
 import { remembersStanding, reusableDispatch } from "./sessions.mjs";
@@ -28,7 +29,7 @@ function launch({ root, state, stage, role, specFile }) {
   const reuse = reusableDispatch(state, stage, readStandingDispatch(root));
   if (reuse) return { ...run("orca", sendArgs(reuse, stage, specFile), { cwd: root }), dispatchId: reuse, reused: true };
   const result = run("orca", workerStartArgs(role, specFile, state.worktree?.selector), { cwd: root, timeoutMs: 300_000 });
-  return { ...result, dispatchId: findDispatchId(result.output) };
+  return { ...result, dispatchId: findDispatchId(result.output), terminal: findTerminal(result.output) };
 }
 
 /** A tool without its own role file for this role gets the role text inside the spec. */
@@ -52,6 +53,7 @@ export function startStage({ root, id, stage, taskFile, config, userApproved }) 
   if (result.ok && !result.dispatchId) {
     return { ok: false, output: `${tail(result.output)}\nworker started but its dispatch id was not found; ask the user.` };
   }
+  if (result.ok && result.dispatchId) setWorker(state.worktree?.path ?? root, { terminal: result.terminal, dispatchId: result.dispatchId, role: STAGES[stage].role });
   if (result.ok && remembersStanding(state, stage)) writeStandingDispatch(root, result.dispatchId);
   const board = result.ok ? moveBoard(root, state, stage) : "";
   return { ok: result.ok, output: [summarizeReceipt(result.output), board, adviceFor(result, state, root)].filter(Boolean).join("\n") };
