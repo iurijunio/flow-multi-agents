@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { run, tail } from "../proc.mjs";
 import { setWorker } from "./current-run.mjs";
 import { findDispatchId, findTerminal, summarizeReceipt } from "./receipt.mjs";
-import { adapterOf } from "../adapters/index.mjs";
+import { roleInSpec } from "../adapters/index.mjs";
 import { NEUTRAL_SKILLS_DIR, roleFile, specPath } from "./paths.mjs";
 import { remembersStanding, reusableDispatch } from "./sessions.mjs";
 import { clearStandingSession, readStandingDispatch, writeStandingDispatch } from "./standing-session.mjs";
@@ -34,7 +34,7 @@ function launch({ root, state, stage, role, specFile }) {
 
 /** A tool without its own role file for this role gets the role text inside the spec. */
 function roleText(root, config, role) {
-  if (adapterOf(config, role).roles.includes(role)) return "";
+  if (!roleInSpec(config, role)) return "";
   const file = join(root, roleFile(role));
   if (!existsSync(file)) return "";
   return `${readFileSync(file, "utf8").trim()}\n\nThe skills named above are files in ${NEUTRAL_SKILLS_DIR}/<name>.md; read one when its situation applies.`

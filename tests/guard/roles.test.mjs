@@ -14,8 +14,8 @@ const RUN = { id: "r1", temp: "C:\\Temp\\flow-r1" };
 test("the browser is the reviewer's, file changes are not", () => {
   assert.ok(checkWorkerCommand("orca goto https://x", "implementer"));
   assert.equal(checkWorkerCommand("orca goto https://x", "reviewer"), null);
-  for (const cmd of ["git add -A", "rm src/a.js", "cd x && Remove-Item a", "sed -i s/a/b/ f", "git stash"]) assert.ok(checkWorkerCommand(cmd, "reviewer"), cmd);
-  for (const cmd of ["git diff", "git status", "npm test", "node --test", "node .flow/lib/cli.mjs check"]) assert.equal(checkWorkerCommand(cmd, "reviewer"), null, cmd);
+  for (const cmd of ["git add -A", "rm src/a.js", "cd x && Remove-Item a", "sed -i s/a/b/ f", "git stash", "git diff > out.txt", "echo x >> src/a.js", "npm test > log.txt"]) assert.ok(checkWorkerCommand(cmd, "reviewer"), cmd);
+  for (const cmd of ["git diff", "git status", "npm test", "node --test", "node .flow/lib/cli.mjs check", "npm test 2>&1", "npm test > /dev/null 2>&1", "git diff > .flow/runs/r1/diff.txt", "node -e \"console.log(1>0)\""]) assert.equal(checkWorkerCommand(cmd, "reviewer"), null, cmd);
   assert.equal(checkWorkerCommand("rm src/a.js", "implementer"), null);
 });
 

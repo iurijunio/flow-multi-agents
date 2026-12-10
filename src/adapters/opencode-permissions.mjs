@@ -26,9 +26,9 @@ const IMPLEMENTER_DENIED = [
 
 // The global opencode-snip plugin may prefix commands with `snip`, or with the full path of snip.exe
 // (seen live), before the permission is checked. A deny therefore also matches after any prefix and
-// after `&&`/`;` chaining that leaves a space; an allow only matches the plain and `snip` forms.
+// after a chaining separator (space, `;`, `&`, `|`, `(`); an allow only matches the plain and `snip` forms.
 const withSnip = (commands) => commands.flatMap((command) => [command, `snip ${command}`]);
-const anywhere = (commands) => commands.flatMap((command) => [command, `* ${command}`]);
+const anywhere = (commands) => commands.flatMap((command) => [command, ...[" ", ";", "&", "|", "("].map((separator) => `*${separator}${command}`)]);
 const lines = (action, rules) => rules.map(([resource, effect]) => `  - { action: ${action}, resource: "${resource}", effect: ${effect} }`).join("\n");
 
 export function shellRules(role) {

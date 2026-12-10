@@ -34,9 +34,12 @@ export function checkCoordinatorCommand(command) {
   return rule ? { effect: rule.effect, reason: rule.reason } : null;
 }
 
-// The reviewer only reports: nothing that changes files or the git index. Redirects and interpreters
-// (`> file`, `node -e`) are not caught here; the write tools are (see checkReviewerWrite).
+// The reviewer only reports: nothing that changes files or the git index. A redirect to a file is denied
+// unless it goes to the run folder, the null device or another stream (`2>&1`). Interpreters that write
+// (`node -e`, `python -c`) are not caught: that is a known limit.
+const FILE_REDIRECT = /(^|\s)\d?>{1,2}\s*(?!&|\/dev\/null|nul\b|\.?\/?\.flow\/runs\/|\$null)[\w./\\~"'$-]/i;
 const REVIEWER_COMMANDS = [
+  { pattern: FILE_REDIRECT, reason: "The reviewer does not write files from the shell; write only the report." },
   { pattern: /\bgit\s+(add|stash|apply|merge|cherry-pick|mv|rm|am|pull)\b/, reason: "The reviewer does not change the project." },
   { pattern: /(^|[;&|]\s*)(rm|mv|cp|del|erase|ren|rename|Remove-Item|Move-Item|Copy-Item|Set-Content|Add-Content|Out-File|New-Item|tee|sed\s+-i)\b/i, reason: "The reviewer does not change the project; write only the report." },
 ];
