@@ -83,7 +83,7 @@ Then open a fresh coordinator session in Orca, in the project, and ask it to run
   "roles": {
     "coordinator": { "agent": "claude" },
     "implementer": { "agent": "pi", "model": "provider/model" },
-    "reviewer": { "agent": "opencode", "model": "provider/model", "globalSkills": [] },
+    "reviewer": { "agent": "pi", "model": "provider/model" },
     "researcher": { "agent": "claude", "model": "haiku" }
   }
 }

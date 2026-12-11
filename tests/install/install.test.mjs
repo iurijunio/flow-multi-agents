@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -9,10 +9,20 @@ import { install } from "../../src/install/install.mjs";
 import { reportPath } from "../../src/run/paths.mjs";
 
 const source = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
+/** A copy of the harness whose reviewer is OpenCode: the default reviewer is Pi, and the OpenCode files still need their test. */
+function opencodeSource() {
+  const copy = mkdtempSync(join(tmpdir(), "flow-src-"));
+  for (const folder of ["src", "templates"]) cpSync(join(source, folder), join(copy, folder), { recursive: true });
+  const config = JSON.parse(readFileSync(join(source, "harness.config.json"), "utf8"));
+  config.roles.reviewer = { agent: "opencode", model: "opencode-go/deepseek-v4.1-flash", globalSkills: ["caveman"] };
+  writeFileSync(join(copy, "harness.config.json"), JSON.stringify(config));
+  return copy;
+}
 const read = (target, file) => readFileSync(join(target, file), "utf8");
 
 test("install generates files, keeps existing ones, hooks once, one AGENTS.md block", () => {
   const target = mkdtempSync(join(tmpdir(), "flow-test-"));
+  const source = opencodeSource();
   try {
     writeFileSync(join(target, "opencode.json"), "{}\n");
     writeFileSync(join(target, "AGENTS.md"), "# My project\n");
@@ -43,6 +53,7 @@ test("install generates files, keeps existing ones, hooks once, one AGENTS.md bl
     assert.match(reviewer, /You are the reviewer/);
   } finally {
     rmSync(target, { recursive: true, force: true });
+    rmSync(source, { recursive: true, force: true });
   }
 });
 
