@@ -22,8 +22,9 @@ function withRepo(body) {
 
 test("a feature branch is made in the project folder and reported against main", () => {
   withRepo((repo, git) => {
-    assert.equal(startFeatureBranch(repo, "x"), "main");
-    assert.equal(startFeatureBranch(repo, "x"), "feature/x");
+    assert.deepEqual(startFeatureBranch(repo, "x"), { branch: "feature/x", from: "main" });
+    assert.deepEqual(startFeatureBranch(repo, "x-r2"), { branch: "feature/x", from: "feature/x" });
+    assert.throws(() => startFeatureBranch(repo, "x-cleanup"), /is on feature\/x/);
     assert.throws(() => startFeatureBranch(repo, "y"), /is on feature\/x/);
     git("commit", "-qm", "two", "--allow-empty");
     mkdirSync(join(repo, ".flow", "runs", "x"), { recursive: true });
@@ -32,6 +33,8 @@ test("a feature branch is made in the project folder and reported against main",
     assert.match(report, /^base: main \(the project folder is on feature\/x\)/);
     assert.match(report, /feature\/x \(this run\): 1 commit\(s\) ahead of main; git switch main, git merge --no-ff feature\/x, then git branch -d feature\/x/);
     assert.doesNotMatch(report, /worktree rm/);
+    git("switch", "-q", "main");
+    assert.deepEqual(startFeatureBranch(repo, "x-r3"), { branch: "feature/x", from: "main" });
     writeFileSync(join(repo, "new-source.txt"), "work");
     assert.match(branchesReport(repo, "x"), /uncommitted changes in the project folder/);
   });

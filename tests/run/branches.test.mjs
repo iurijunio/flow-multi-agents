@@ -41,7 +41,7 @@ test("each branch gets the next step: merge, remove, or commit first", () => {
   assert.match(text, /base: main, 3 commit\(s\) not pushed/);
   assert.match(text, /feature\/a \(this run\): 2 commit\(s\) ahead of main/);
   assert.match(text, /git merge --no-ff feature\/a, then orca worktree rm --worktree path:C:\/w --delete-branch/);
-  assert.match(text, /feature\/b: already in main; remove with: git branch -d feature\/b/);
+  assert.match(text, /feature\/b: already in main; only when the feature is finished, remove with: git branch -d feature\/b/);
   assert.match(text, /feature\/c: uncommitted changes in C:\/c/);
 });
 
