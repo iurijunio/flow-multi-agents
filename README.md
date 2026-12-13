@@ -1,46 +1,66 @@
 # flow-multi-agents
 
-A small, dependency-free harness for Orca orchestration. It runs
-one feature at a time through three roles, each played by the AI coding agent you choose:
+**A small harness that makes several AI coding agents work as a team, with the rules enforced in code.**
 
-- **Coordinator** plans, writes the spec, dispatches work and talks to you. It never implements or reviews.
-- **Implementer** builds one task.
-- **Reviewer** checks the result and never edits code.
+You talk to one agent, the coordinator. It plans, then hands each task to an implementer and a reviewer
+running as separate agents inside [Orca](https://github.com/stablyai/orca). You pick which tool and model
+plays each role: a strong model to coordinate, cheaper ones to write and review code.
 
-An optional **researcher** (a cheap-model subagent) answers web and docs questions so the coordinator's
-expensive model does not.
+Node.js, no npm dependencies, about 2,200 lines of source and 118 tests.
 
-Claude Code, Pi and [OpenCode](https://opencode.ai) have adapters. Any of them can implement or review
-(see [Agent combinations](#agent-combinations)); any other agent can run a worker role on instructions alone.
+## The problem
 
-## Why
+Multi-agent coding tends to fail in the same few ways. The retrospective that started this project
+measured 21.4M tokens spent, with 65% of the coordinator's share wasted on fighting a worker launch.
 
-Most of the cost and risk in multi-agent coding comes from the same few things: a coordinator that
-talks too much, workers that wander (commit, delegate, read secrets, edit what they should only
-read), retries that burn tokens, and lessons that are never kept. This harness answers each with code
-first (hooks, permissions, a CLI), then short instructions, then skills. Every rule traces to a
-failure that was observed; see [`docs/failures.md`](docs/failures.md).
+| What goes wrong | What the harness does |
+|---|---|
+| Workers commit, delegate or read secrets | hooks and permissions deny it |
+| "Done" is claimed without running anything | a `pass` needs evidence, or the run does not close |
+| Retries and review loops burn tokens | one implementation, one review, at most one fix |
+| The same mistake comes back every session | a ledger records it; a repeat becomes a candidate for a test or rule |
+| Nobody knows what it cost | token use per role, read from each tool's own data |
 
-## Flow
+## How it works
 
 ```mermaid
 flowchart TD
-  A[Spec: PRD, constitution, feature, plan, task files] --> B[preflight]
-  B --> C[new run: current branch, worktree only on request]
-  C --> D[implement]
-  D --> E[review]
-  E -->|blocking items| F[one fix round]
-  E -->|clean| G[close]
-  F --> G
-  G --> H[tokens, learn, curate memory, handoff]
+  U[You] <--> C[Coordinator: plans, never writes code]
+  C --> S[Spec and task files]
+  S --> I[Implementer: builds one task]
+  I --> R[Reviewer: checks, never edits]
+  R -->|blocking items| F[One fix round]
+  R -->|clean| X[Close: checks, tokens, handoff]
+  F --> X
+  X --> L[Lessons saved for the next session]
+  L --> C
 ```
 
-- One run at a time, on the branch the project folder is on; a feature has its own implementer session
-  (`new <run> --worktree` adds a separate worktree, branch and Orca card). Bugfixes share
-  one standing session.
-- The board card moves with the stage (To Do, In Progress, Review, Done).
-- Workers write reports to `.flow/runs/<run>/`; the coordinator reads only a short summary (`report`).
-- A `pass` must carry an `EVIDENCE:` line (the command run and the end of its output).
+- An optional **researcher** (cheap model) answers web and docs questions for the coordinator.
+- Workers write reports to files; the coordinator reads only a short summary.
+- State lives in the project (`docs/`, `.flow/`), so a fresh session picks up where the last one stopped.
+
+## Design decisions
+
+- **Code over prose.** What must never happen is a hook, a permission or a CLI refusal. Instructions come
+  second, skills third.
+- **Tool-neutral core.** Instructions are written once; each agent tool is one adapter file.
+- **Every rule answers a real failure.** [`docs/failures.md`](docs/failures.md) lists each one, its
+  countermeasure, what enforces it and what is still not covered.
+- **One owner per file format**, versioned, so no other code parses it by hand.
+
+## Quick start
+
+```
+git clone https://github.com/iurijunio/flow-multi-agents.git
+cd flow-multi-agents
+npm test
+# set the agents and models in harness.config.json, then:
+node bin/install.mjs <your-project>
+```
+
+Then open a coordinator session in your project inside Orca and ask for what you want to build. You
+approve the spec and the branch; the coordinator asks before merging or pushing.
 
 ## Requirements
 
@@ -48,8 +68,8 @@ flowchart TD
 - Orca with its `orca` CLI on `PATH`.
 - The agent CLIs named in `harness.config.json` (by default `claude`, `pi`, `opencode`), logged in, with
   credits for the configured models.
-- The target project must be a git repository, and the harness files must be **committed** before the
-  first feature (a worktree contains only committed files).
+- The target project must be a git repository. Commit the harness files before using worktrees
+  (a worktree contains only committed files).
 
 ## Install into a project
 
@@ -69,7 +89,8 @@ This writes, into the project:
 | `.opencode/`, `opencode.json` | the agent file with permissions for the role OpenCode plays, skills |
 | `.flow/roles/` | role text for tools that receive it in the spec instead of a file of their own |
 
-Installing again refreshes `.flow/lib`; generated files you changed are kept (delete one to regenerate it).
+Installing again refreshes `.flow/lib`. Generated files you changed are kept and listed; your project's
+`checks` and `limits` are kept in both modes.
 
 Then open a fresh coordinator session in Orca, in the project, and ask it to run the flow. It reads
 `.flow/coordinator.md` through the `AGENTS.md` block.
@@ -115,8 +136,10 @@ and any other agent reviews, unguarded. A role without a guard of its own is lis
 
 The role text of a worker travels in the spec for Claude, Pi and any other agent, and in the agent file
 for OpenCode. The guards tell a worker from the coordinator by its terminal, which `start` records.
-Exercised end to end on Orca: Claude in all three roles, Pi implementing with OpenCode reviewing, and
-OpenCode implementing with Pi reviewing. The other combinations have code and tests but have not been run
+Exercised end to end on Orca: Claude in all three roles, Pi implementing and reviewing, Pi implementing
+with OpenCode reviewing, and OpenCode implementing with Pi reviewing. **Known problem:** with OpenCode
+2.4.5, a worker launched by Orca can start as the default agent on another model, so its permissions do
+not apply; prefer Pi or Claude for worker roles until that is fixed. The other combinations have code and tests but have not been run
 live. Known holes: a reviewer on Claude or Pi can still write files with an interpreter (`node -e`),
 and OpenCode permissions are glob patterns, so an unusual way to chain commands may slip past them;
 see `docs/failures.md`.
@@ -131,20 +154,29 @@ see `docs/failures.md`.
 | No agent reads secret files (`.env`, `<name>.env`; samples allowed) | hook, extension, permissions |
 | Writes to global agent config ask you | hook, extension |
 | One attempt per stage; one fix round; no second review | CLI |
-| Spec files committed before a run starts | CLI |
+| A pass without evidence does not close the run | CLI (`--user-approved` after you accept) |
+| Spec files committed before a worktree run starts | CLI |
 
 A coordinator without an adapter guard (`other`) has instructions only. Secret-file detection works on
 file names and command text, so it is partial by nature; see the limits in `docs/failures.md`.
 
 ## Commands
 
-All through `node .flow/lib/cli.mjs <command>`:
+All through `node .flow/lib/cli.mjs <command>`. The coordinator runs them; you rarely need to.
 
-`preflight`, `docs-init`, `feature`, `task`, `features`, `new`, `start`, `report`, `workers`, `check`,
-`close`, `branches [run]` (branches and worktrees with the next step for each), `tokens`, `learn`, `resolve`, `note`, `memory`, `remember`, `release`.
+| Group | Commands |
+|---|---|
+| Spec | `docs-init`, `feature`, `task`, `features` |
+| Run | `preflight`, `new [--worktree]`, `start`, `report`, `workers`, `close`, `release` |
+| Quality and git | `check`, `branches` |
+| Learning | `tokens`, `learn`, `resolve`, `note`, `memory`, `remember` |
 
-The coordinator uses them; you rarely need to. `tokens <run>` shows usage per role, read from each
-tool's own data, with the models seen. `check` runs on the changed files: it fails on files over the size limit, on personal data (home paths, this machine's user name, host name and git e-mail), and on hand-made config files with no `.example` model; it warns on fixed dates, IPs and hosts. Tests are exempt; `static-ok: <reason>` marks a real constant. It also runs the project's own commands from `checks` in `.flow/config.json`; while that list is empty, `check` and `close` warn (`"none: <reason>"` records that none are needed). A reinstall keeps `checks` and `limits`. `memory` shows `docs/memory.md` with line numbers (40 lines max).
+- A run works on the branch your project folder is on. The harness creates a branch only with
+  `new <run> --worktree`, which adds a separate worktree and Orca card.
+- Only the latest run folder is kept, and none is committed.
+- `check` looks at changed files: size limit, personal data, secrets, hand-made config with no
+  `.example` model, and the project's own `checks` from `.flow/config.json`. It warns while that list is
+  empty (`"none: <reason>"` records that none are needed).
 
 ## Learning
 
@@ -171,9 +203,5 @@ See [`AGENTS.md`](AGENTS.md) for the layout and the rules for changing the harne
 
 ## Status
 
-Verified end to end on Orca with Claude Code, Pi and OpenCode on Windows: feature worktree, board
-columns, guards, reports, token report, memory curation, and the automatic wake-up of a Claude
-coordinator when a worker finishes. Not yet verified: the fix stage with the newer skills, agents without
-an adapter, every combination of tools (see above). Token
-attribution is by working folder and run window, and the OpenCode data path of Orca is mapped for
-Windows only.
+Early (0.1.0), used on real projects on Windows with Orca. Not yet verified: agents without an adapter,
+every tool combination, and macOS or Linux. Token attribution is by working folder and run window.
