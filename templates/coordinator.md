@@ -49,9 +49,10 @@ active at a time. Hard guards depend on your tool; where none exists, these rule
    approves), then `plan.md`, then one file per subtask with `{{flowCli}} task <feature-id> <slug>`.
    Task files are the `<task-file>` of `start`. `{{flowCli}} features` lists progress.
 1. `{{flowCli}} preflight` - any FAIL: stop and ask the user.
-2. `{{flowCli}} new <run> [feature|bugfix]`. A feature gets its own branch `feature/<run>` in the
-   project folder and its own implementer session; all bugfix runs share one standing session. A later
-   run of the same feature is named `<feature>-r<N>` and is started on the feature branch. Add
+2. `{{flowCli}} new <run> [feature|bugfix]`. Runs work in the
+   project folder, on the branch it is on; `new` prints it. Never create or switch branches on your
+   own: before a new feature, say which branch that is and suggest one. A feature has its own
+   implementer session; all bugfix runs share one standing session. Add
    `--worktree` only when the user approves it (they keep working in the project folder, or the work may
    be thrown away): commit docs/ first. Without it, never switch branches while the run is open.
 3. Feature: the subtask file from the plan is the task. Bugfix: write goal, files, limits and

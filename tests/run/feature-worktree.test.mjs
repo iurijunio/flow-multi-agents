@@ -6,7 +6,8 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { beginRun } from "../../src/run/begin.mjs";
 import { branchesReport } from "../../src/run/branches.mjs";
-import { startFeatureBranch } from "../../src/run/feature-worktree.mjs";
+import { closeRun } from "../../src/run/close.mjs";
+import { readState } from "../../src/run/state.mjs";
 
 function withRepo(body) {
   const repo = mkdtempSync(join(tmpdir(), "flow-inplace-"));
@@ -20,12 +21,21 @@ function withRepo(body) {
   }
 }
 
-test("a feature branch is made in the project folder and reported against main", () => {
+test("a run without worktree stays on the current branch, with any name, run after run", () => {
   withRepo((repo, git) => {
-    assert.deepEqual(startFeatureBranch(repo, "x"), { branch: "feature/x", from: "main" });
-    assert.deepEqual(startFeatureBranch(repo, "x-r2"), { branch: "feature/x", from: "feature/x" });
-    assert.throws(() => startFeatureBranch(repo, "x-cleanup"), /is on feature\/x/);
-    assert.throws(() => startFeatureBranch(repo, "y"), /is on feature\/x/);
+    git("switch", "-q", "-c", "feature/x");
+    for (const id of [`first-${process.pid}`, `other-${process.pid}`]) {
+      assert.match(beginRun(repo, id, "feature", {}), /project folder, on branch feature\/x/);
+      assert.equal(readState(repo, id).branch, "feature/x");
+      closeRun(repo, id);
+    }
+    assert.equal(git("branch", "--show-current").trim(), "feature/x");
+  });
+});
+
+test("on a feature branch the report compares with main and ignores the run's own files", () => {
+  withRepo((repo, git) => {
+    git("switch", "-q", "-c", "feature/x");
     git("commit", "-qm", "two", "--allow-empty");
     mkdirSync(join(repo, ".flow", "runs", "x"), { recursive: true });
     writeFileSync(join(repo, ".flow", "runs", "x", "implement-report.md"), "report");
@@ -33,8 +43,6 @@ test("a feature branch is made in the project folder and reported against main",
     assert.match(report, /^base: main \(the project folder is on feature\/x\)/);
     assert.match(report, /feature\/x \(this run\): 1 commit\(s\) ahead of main; git switch main, git merge --no-ff feature\/x, then git branch -d feature\/x/);
     assert.doesNotMatch(report, /worktree rm/);
-    git("switch", "-q", "main");
-    assert.deepEqual(startFeatureBranch(repo, "x-r3"), { branch: "feature/x", from: "main" });
     writeFileSync(join(repo, "new-source.txt"), "work");
     assert.match(branchesReport(repo, "x"), /uncommitted changes in the project folder/);
   });

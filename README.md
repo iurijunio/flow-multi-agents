@@ -4,7 +4,7 @@ A small, dependency-free harness for Orca orchestration. It runs
 one feature at a time through three roles, each played by the AI coding agent you choose:
 
 - **Coordinator** plans, writes the spec, dispatches work and talks to you. It never implements or reviews.
-- **Implementer** builds one task on the feature's branch.
+- **Implementer** builds one task.
 - **Reviewer** checks the result and never edits code.
 
 An optional **researcher** (a cheap-model subagent) answers web and docs questions so the coordinator's
@@ -26,7 +26,7 @@ failure that was observed; see [`docs/failures.md`](docs/failures.md).
 ```mermaid
 flowchart TD
   A[Spec: PRD, constitution, feature, plan, task files] --> B[preflight]
-  B --> C[new run: feature branch, worktree only on request]
+  B --> C[new run: current branch, worktree only on request]
   C --> D[implement]
   D --> E[review]
   E -->|blocking items| F[one fix round]
@@ -35,8 +35,8 @@ flowchart TD
   G --> H[tokens, learn, curate memory, handoff]
 ```
 
-- One run at a time; a feature gets its own branch and implementer session (`new <run> --worktree` adds a
-  separate worktree and Orca card). Bugfixes share
+- One run at a time, on the branch the project folder is on; a feature has its own implementer session
+  (`new <run> --worktree` adds a separate worktree, branch and Orca card). Bugfixes share
   one standing session.
 - The board card moves with the stage (To Do, In Progress, Review, Done).
 - Workers write reports to `.flow/runs/<run>/`; the coordinator reads only a short summary (`report`).
