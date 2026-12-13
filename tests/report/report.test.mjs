@@ -33,3 +33,11 @@ test("empty or placeholder evidence does not count", () => {
   assert.equal(parseReport("VERDICT: pass\nEVIDENCE:\nBLOCKING:\n- none\n").evidence, null);
   assert.equal(parseReport("VERDICT: pass\nEVIDENCE: <the command you ran>\n").evidence, null);
 });
+
+test("evidence may start on the lines below the heading; an empty section or placeholder is none", () => {
+  const parsed = (body) => parseReport(`VERDICT: pass\n${body}\nBLOCKING:\n- none\n`).evidence;
+  assert.equal(parsed("EVIDENCE:\n\n```\n$ npm test\nok\n```"), "$ npm test");
+  assert.equal(parsed("EVIDENCE: npm test -> ok"), "npm test -> ok");
+  assert.equal(parsed("EVIDENCE:"), null);
+  assert.equal(parsed("EVIDENCE:\n<the command you ran>"), null);
+});
