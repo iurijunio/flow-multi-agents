@@ -6,7 +6,8 @@ import { test } from "node:test";
 import { closeRun } from "../../src/run/close.mjs";
 import { readCurrentRun } from "../../src/run/current-run.mjs";
 import { createRun } from "../../src/run/new-run.mjs";
-import { currentRunPath, runTempDir } from "../../src/run/paths.mjs";
+import { readState, recordStage, writeState } from "../../src/run/state.mjs";
+import { currentRunPath, reportPath, runTempDir } from "../../src/run/paths.mjs";
 
 test("close recovers from a corrupted current-run file", () => {
   const root = mkdtempSync(join(tmpdir(), "flow-close-"));
@@ -19,5 +20,21 @@ test("close recovers from a corrupted current-run file", () => {
   } finally {
     rmSync(root, { recursive: true, force: true });
     rmSync(runTempDir("t-bad"), { recursive: true, force: true });
+  }
+});
+
+test("close refuses a pass without evidence until the user accepts it", () => {
+  const root = mkdtempSync(join(tmpdir(), "flow-close-"));
+  try {
+    mkdirSync(join(root, ".flow"));
+    createRun(root, "t-unverified");
+    writeState(root, "t-unverified", recordStage(readState(root, "t-unverified"), { stage: "review", started: true, dispatchId: "ctx_1" }));
+    writeFileSync(reportPath(root, "t-unverified", "review"), "VERDICT: pass\nBLOCKING:\n");
+    assert.throws(() => closeRun(root, "t-unverified"), /pass without EVIDENCE in review/);
+    assert.equal(readCurrentRun(root).id, "t-unverified");
+    assert.match(closeRun(root, "t-unverified", { userApproved: true }), /removed/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+    rmSync(runTempDir("t-unverified"), { recursive: true, force: true });
   }
 });
