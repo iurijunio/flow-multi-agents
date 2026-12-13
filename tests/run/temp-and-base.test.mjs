@@ -47,6 +47,6 @@ test("leftovers are the temp entries created after the run began, not the run's 
   }
 });
 
-test("the generated ignore list keeps the derived spec files out of git", () => {
-  assert.ok(GENERATED_IGNORES.includes("runs/*/*-spec.md"));
+test("the generated ignore list keeps the whole run folders out of git", () => {
+  assert.ok(GENERATED_IGNORES.includes("runs/"));
 });

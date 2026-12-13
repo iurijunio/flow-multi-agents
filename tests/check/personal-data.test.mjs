@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { runFileExposure } from "../../src/check/check.mjs";
 import { personalDataProblems } from "../../src/check/personal-data.mjs";
 import { ME, withFiles } from "./with-files.mjs";
 
@@ -28,15 +27,4 @@ test("routes and patterns that only look like home paths are left alone", () => 
 test("a drive path is found whatever its case, and a git-bash style path too", () => {
   withFiles({ "src/a.js": 'a("c:\\\\users\\\\bob\\\\x");\nb("/c/Users/bob/x");\nc("/home/bob/x");\n' },
     (root, files) => assert.equal(personalDataProblems(root, files, { user: "", host: "", email: "" }).length, 3));
-});
-
-test("run files are scanned, specs excepted", () => {
-  withFiles({
-    ".flow/runs/r1/review-report.md": "see /home/janedoe/x\n",
-    ".flow/runs/r1/review-spec.md": "see /home/janedoe/x\n",
-  }, (root) => {
-    const found = personalDataProblems(root, [".flow/runs/r1/review-report.md"], ME);
-    assert.equal(found.length, 2); // the home path and the user name
-    assert.ok(runFileExposure(root, "r1").every((line) => line.startsWith(".flow/runs/r1/review-report.md")));
-  });
 });
