@@ -28,7 +28,7 @@ function uncommittedDocs(root) {
 }
 
 function abandon(root, id, worktree, error) {
-  closeRun(root, id);
+  closeRun(root, id, { userApproved: true }); // nothing ran: there is nothing to verify
   rmSync(runDir(root, id), { recursive: true, force: true });
   const leftover = worktree ? removeFeatureWorktree(root, worktree) : "";
   throw new Error([error.message, leftover].filter(Boolean).join("\n"));

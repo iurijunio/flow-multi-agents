@@ -1,5 +1,6 @@
 import { rmSync } from "node:fs";
 import { tmpdir } from "node:os";
+import { leftoverFiles } from "../check/leftover-files.mjs";
 import { run, tail } from "../proc.mjs";
 import { readReport } from "../report/report.mjs";
 import { clearCurrentRun, readCurrentRun } from "./current-run.mjs";
@@ -23,11 +24,21 @@ function unverifiedStages(root, id, stages) {
   });
 }
 
+/** Why the run cannot close without the user's word, one line each. */
+function closeRefusals(root, id, state) {
+  const unverified = unverifiedStages(root, id, state.stages);
+  const scripts = leftoverFiles(state.worktree?.path ?? root, state.startedAt);
+  return [
+    unverified.length && `no verified report for ${unverified.join(", ")} (missing, unreadable or pass without EVIDENCE)`,
+    scripts.length && `new scripts that nothing mentions: ${scripts.join(", ")} (delete them, or mark a kept one with a "keep: <reason>" comment)`,
+  ].filter(Boolean);
+}
+
 /** Removes the run's own temp folder and lists what else appeared in the system temp folder. */
 export function closeRun(root, id, { userApproved = false } = {}) {
   const state = readState(root, id);
-  const unverified = userApproved ? [] : unverifiedStages(root, id, state.stages);
-  if (unverified.length) throw new Error(`not closed: no verified report for ${unverified.join(", ")} (missing, unreadable or pass without EVIDENCE); tell the user and ask. Only after they accept it: close ${id} --user-approved`);
+  const refusals = userApproved ? [] : closeRefusals(root, id, state);
+  if (refusals.length) throw new Error(`not closed: ${refusals.join("; ")}. Tell the user and ask. Only after they accept it: close ${id} --user-approved`);
   const strays = leftovers(state, id);
   rmSync(runTempDir(id), { recursive: true, force: true });
   writeState(root, id, withClosed(state)); // the end of the run's token window
