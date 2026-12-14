@@ -1,4 +1,4 @@
-import { existsSync, rmSync } from "node:fs";
+import { rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { run, tail } from "../proc.mjs";
 import { readReport } from "../report/report.mjs";
@@ -10,16 +10,15 @@ import { clearStandingSession, readStandingDispatch } from "./standing-session.m
 import { readState, withClosed, withReleased, writeState } from "./state.mjs";
 import { leftovers } from "./tempwatch.mjs";
 
-/** Stages whose report says pass without showing what was run. An unreadable report does not block the close. */
+/** Started stages with no report that shows what was run: missing, unreadable, or a pass without evidence. */
 function unverifiedStages(root, id, stages) {
-  return [...new Set(stages.map((entry) => entry.stage))].filter((stage) => {
-    const path = reportPath(root, id, stage);
-    if (!existsSync(path)) return false;
+  const started = new Set(stages.filter((entry) => entry.started).map((entry) => entry.stage));
+  return [...started].filter((stage) => {
     try {
-      const { verdict, evidence } = readReport(path);
+      const { verdict, evidence } = readReport(reportPath(root, id, stage));
       return verdict === "pass" && !evidence;
     } catch {
-      return false; // swallow: a malformed report is shown by `report`, and the run must stay closable
+      return true; // swallow: a report that cannot be read verifies nothing; the user decides
     }
   });
 }
@@ -28,7 +27,7 @@ function unverifiedStages(root, id, stages) {
 export function closeRun(root, id, { userApproved = false } = {}) {
   const state = readState(root, id);
   const unverified = userApproved ? [] : unverifiedStages(root, id, state.stages);
-  if (unverified.length) throw new Error(`not closed: pass without EVIDENCE in ${unverified.join(", ")}; tell the user and ask. Only after they accept it: close ${id} --user-approved`);
+  if (unverified.length) throw new Error(`not closed: no verified report for ${unverified.join(", ")} (missing, unreadable or pass without EVIDENCE); tell the user and ask. Only after they accept it: close ${id} --user-approved`);
   const strays = leftovers(state, id);
   rmSync(runTempDir(id), { recursive: true, force: true });
   writeState(root, id, withClosed(state)); // the end of the run's token window

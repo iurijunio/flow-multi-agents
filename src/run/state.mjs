@@ -21,8 +21,8 @@ export const writeState = (root, id, state) => writeVersioned(statePath(root, id
 
 export const newState = (kind) => ({ kind, stages: [], startedAt: Date.now() });
 
-export function recordStage(state, { stage, started, dispatchId }) {
-  return { ...state, stages: [...state.stages, { stage, started, dispatchId }] };
+export function recordStage(state, { stage, started, dispatchId, terminal }) {
+  return { ...state, stages: [...state.stages, { stage, started, dispatchId, terminal: terminal ?? undefined }] };
 }
 
 export const withWorktree = (state, { path, selector }) => ({ ...state, worktree: { path, selector } });

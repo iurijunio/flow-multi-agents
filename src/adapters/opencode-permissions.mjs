@@ -19,6 +19,9 @@ const REVIEWER_ALLOWED = [
 // another agent. Glob patterns, not regexes: `a;git commit` (no space) is still not caught here.
 const IMPLEMENTER_DENIED = [
   "git commit*", "git push*", "git reset*", "git clean*", "git checkout*", "git restore*", "git rebase*",
+  "git switch*", "git merge", "git merge *", "git stash*", "git pull*", "git revert*", "git cherry-pick*", "git am *",
+  "git branch -d*", "git branch -D*", "git worktree add*", "git worktree remove*", "git -C *", "git -c *",
+  ...["new", "start", "close", "release", "resolve", "remember", "preflight"].map((name) => `${FLOW_CLI} ${name}*`),
   "orca orchestration worker-start*", "orca orchestration dispatch*", "orca task-create*", "orca terminal create*",
   "orca browser*", ...BROWSER_COMMANDS.map((command) => `orca ${command} *`),
   ...Object.values(AGENT_IDENTITY).map(({ command }) => `${command} *`),
@@ -33,12 +36,12 @@ export function shellRules(role) {
   if (role === "implementer") {
     return lines("shell", [["*", "allow"], ...anywhere([...IMPLEMENTER_DENIED, ...SECRET_READING]).map((c) => [c, "deny"])]);
   }
-  return lines("shell", [["*", "deny"], ...REVIEWER_ALLOWED.map((c) => [c, "allow"]), ...anywhere(SECRET_READING).map((c) => [c, "deny"])]);
+  return lines("shell", [["*", "deny"], ...REVIEWER_ALLOWED.map((c) => [c, "allow"]), ...anywhere([...SECRET_READING, "orca orchestration worker-start*", "orca orchestration dispatch*"]).map((c) => [c, "deny"])]);
 }
 
 export const editRules = (role) => (role === "implementer"
-  ? lines("edit", [["*", "allow"]])
-  : lines("edit", [["*", "deny"], [".flow/runs/*", "allow"]]));
+  ? lines("edit", [["*", "allow"], [".flow/*", "deny"], [".flow/runs/*", "allow"], [".flow/runs/*/state.json", "deny"], [".flow/runs/*/review-*", "deny"]])
+  : lines("edit", [["*", "deny"], [".flow/runs/*", "allow"], [".flow/runs/*/state.json", "deny"], [".flow/runs/*/implement-*", "deny"], [".flow/runs/*/fix-*", "deny"]]));
 
 export const secretRules = () => lines("read", [...SECRET_DENY_GLOBS.map((g) => [g, "deny"]), ...SECRET_ALLOW_GLOBS.map((g) => [g, "allow"])]);
 

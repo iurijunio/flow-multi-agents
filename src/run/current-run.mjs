@@ -1,5 +1,9 @@
 // The run in progress (one at a time). Read by the CLI and by the Pi extension.
-import { currentRunPath } from "./paths.mjs";
+import { existsSync, readdirSync } from "node:fs";
+import { dirname } from "node:path";
+import { currentRunPath, runDir } from "./paths.mjs";
+import { STAGES } from "./stages.mjs";
+import { readState } from "./state.mjs";
 import { readVersioned, removeFile, writeVersioned } from "./versioned-file.mjs";
 
 export function readCurrentRun(root) {
@@ -24,5 +28,23 @@ export function setWorker(root, { terminal, dispatchId, role }) {
   writeCurrentRun(root, { ...run, workers: [...known.filter((worker) => !same(worker)), entry] });
 }
 
+/** Worker tabs stay open after `close`, so the run states still say which role a terminal had. */
+function roleInPastRuns(root, terminal) {
+  const folder = dirname(runDir(root, "any"));
+  if (!existsSync(folder)) return null;
+  for (const id of readdirSync(folder)) {
+    try {
+      const entry = readState(root, id).stages.find((stage) => stage.terminal === terminal);
+      if (entry) return STAGES[entry.stage].role;
+    } catch {
+      continue; // swallow: a folder without a readable state names no worker
+    }
+  }
+  return null;
+}
+
 /** The role of the session running in this terminal, or null when it is not a known worker. */
-export const roleOfTerminal = (root, terminal) => (terminal ? readCurrentRun(root)?.workers?.find((worker) => worker.terminal === terminal)?.role ?? null : null);
+export function roleOfTerminal(root, terminal) {
+  if (!terminal) return null;
+  return readCurrentRun(root)?.workers?.find((worker) => worker.terminal === terminal)?.role ?? roleInPastRuns(root, terminal);
+}

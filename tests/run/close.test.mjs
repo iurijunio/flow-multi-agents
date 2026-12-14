@@ -30,7 +30,7 @@ test("close refuses a pass without evidence until the user accepts it", () => {
     createRun(root, "t-unverified");
     writeState(root, "t-unverified", recordStage(readState(root, "t-unverified"), { stage: "review", started: true, dispatchId: "ctx_1" }));
     writeFileSync(reportPath(root, "t-unverified", "review"), "VERDICT: pass\nBLOCKING:\n");
-    assert.throws(() => closeRun(root, "t-unverified"), /pass without EVIDENCE in review/);
+    assert.throws(() => closeRun(root, "t-unverified"), /no verified report for review/);
     assert.equal(readCurrentRun(root).id, "t-unverified");
     assert.match(closeRun(root, "t-unverified", { userApproved: true }), /removed/);
   } finally {

@@ -2,12 +2,16 @@
 import { standingSessionPath } from "./paths.mjs";
 import { readVersioned, removeFile, writeVersioned } from "./versioned-file.mjs";
 
-export function readStandingDispatch(root) {
+function readSession(root) {
   const data = readVersioned(standingSessionPath(root));
   if (!data) return null;
   if (typeof data.dispatchId !== "string") throw new Error("corrupted standing session file");
-  return data.dispatchId;
+  return data;
 }
 
-export const writeStandingDispatch = (root, dispatchId) => writeVersioned(standingSessionPath(root), { dispatchId });
+export const readStandingDispatch = (root) => readSession(root)?.dispatchId ?? null;
+export const readStandingTerminal = (root) => readSession(root)?.terminal ?? null;
+
+export const writeStandingDispatch = (root, dispatchId, terminal) =>
+  writeVersioned(standingSessionPath(root), { dispatchId, terminal: terminal ?? undefined });
 export const clearStandingSession = (root) => removeFile(standingSessionPath(root));

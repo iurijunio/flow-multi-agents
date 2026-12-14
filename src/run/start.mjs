@@ -8,7 +8,7 @@ import { adapterOf, roleInSpec } from "../adapters/index.mjs";
 import { skillPathPattern } from "../roles/roles.mjs";
 import { roleFile, specPath } from "./paths.mjs";
 import { remembersStanding, reusableDispatch } from "./sessions.mjs";
-import { clearStandingSession, readStandingDispatch, writeStandingDispatch } from "./standing-session.mjs";
+import { clearStandingSession, readStandingDispatch, readStandingTerminal, writeStandingDispatch } from "./standing-session.mjs";
 import { columnForStage, setColumn } from "./board.mjs";
 import { buildSpec } from "./spec.mjs";
 import { STAGES, stageRefusal } from "./stages.mjs";
@@ -28,7 +28,7 @@ export function sendArgs(dispatchId, stage, specFile) {
 
 function launch({ root, state, stage, role, specFile }) {
   const reuse = reusableDispatch(state, stage, readStandingDispatch(root));
-  if (reuse) return { ...run("orca", sendArgs(reuse, stage, specFile), { cwd: root }), dispatchId: reuse, reused: true };
+  if (reuse) return { ...run("orca", sendArgs(reuse, stage, specFile), { cwd: root }), dispatchId: reuse, terminal: state.kind === "bugfix" ? readStandingTerminal(root) : null, reused: true };
   const result = run("orca", workerStartArgs(role, specFile, state.worktree?.selector), { cwd: root, timeoutMs: 300_000 });
   return { ...result, dispatchId: findDispatchId(result.output), terminal: findTerminal(result.output) };
 }
@@ -50,12 +50,12 @@ export function startStage({ root, id, stage, taskFile, config, userApproved }) 
   writeFileSync(specFile, buildSpec(root, id, stage, readFileSync(taskFile, "utf8"), roleText(root, config, STAGES[stage].role)));
   const result = launch({ root, state, stage, role: config.roles[STAGES[stage].role], specFile });
 
-  writeState(root, id, recordStage(state, { stage, started: result.ok, dispatchId: result.dispatchId }));
+  writeState(root, id, recordStage(state, { stage, started: result.ok, dispatchId: result.dispatchId, terminal: result.terminal }));
   if (result.ok && !result.dispatchId) {
     return { ok: false, output: `${tail(result.output)}\nworker started but its dispatch id was not found; ask the user.` };
   }
   if (result.ok && result.dispatchId) setWorker(state.worktree?.path ?? root, { terminal: result.terminal, dispatchId: result.dispatchId, role: STAGES[stage].role });
-  if (result.ok && remembersStanding(state, stage)) writeStandingDispatch(root, result.dispatchId);
+  if (result.ok && remembersStanding(state, stage)) writeStandingDispatch(root, result.dispatchId, result.terminal);
   const board = result.ok ? moveBoard(root, state, stage) : "";
   return { ok: result.ok, output: [summarizeReceipt(result.output), board, adviceFor(result, state, root)].filter(Boolean).join("\n") };
 }

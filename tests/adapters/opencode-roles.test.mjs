@@ -9,7 +9,7 @@ const render = (role) => JSON.parse(opencode.render({ role, roleConfig: { model:
 test("the implementer agent edits and runs commands but cannot commit, delegate or browse", () => {
   const agent = render("implementer");
   assert.match(agent.editRules, /edit, resource: "\*", effect: allow/);
-  assert.doesNotMatch(agent.editRules, /deny/);
+  assert.match(agent.editRules, /"\.flow\/\*", effect: deny[\s\S]*"\.flow\/runs\/\*", effect: allow[\s\S]*state\.json", effect: deny/);
   assert.match(agent.shellRules, /shell, resource: "\*", effect: allow/);
   for (const denied of ["git commit*", "git push*", "orca orchestration worker-start*", "orca goto *", "claude *", "* git commit*", "*;git commit*", "*&git commit*", "* claude *"]) {
     assert.match(agent.shellRules, new RegExp(`resource: "${denied.replace(/[*]/g, "\\*")}", effect: deny`), denied);
