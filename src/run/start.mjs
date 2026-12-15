@@ -7,8 +7,8 @@ import { findDispatchId, findTerminal, summarizeReceipt } from "./receipt.mjs";
 import { adapterOf, roleInSpec } from "../adapters/index.mjs";
 import { skillPathPattern } from "../roles/roles.mjs";
 import { roleFile, specPath } from "./paths.mjs";
-import { remembersStanding, reusableDispatch } from "./sessions.mjs";
-import { clearStandingSession, readStandingDispatch, readStandingTerminal, writeStandingDispatch } from "./standing-session.mjs";
+import { nextStanding, remembersStanding, retirement, reusableDispatch } from "./sessions.mjs";
+import { clearStandingSession, readStandingSession, writeStandingSession } from "./standing-session.mjs";
 import { columnForStage, setColumn } from "./board.mjs";
 import { buildSpec } from "./spec.mjs";
 import { STAGES, stageRefusal } from "./stages.mjs";
@@ -26,9 +26,12 @@ export function sendArgs(dispatchId, stage, specFile) {
   return ["orchestration", "send", "--to", `dispatch:${dispatchId}`, "--subject", stage, "--body-file", specFile];
 }
 
-function launch({ root, state, stage, role, specFile }) {
-  const reuse = reusableDispatch(state, stage, readStandingDispatch(root));
-  if (reuse) return { ...run("orca", sendArgs(reuse, stage, specFile), { cwd: root }), dispatchId: reuse, terminal: state.kind === "bugfix" ? readStandingTerminal(root) : null, reused: true };
+function launch({ root, state, stage, role, specFile, id, standing }) {
+  const reuse = reusableDispatch(state, stage, standing, { id, role });
+  if (reuse) {
+    const terminal = standing?.terminal ?? null;
+    return { ...run("orca", sendArgs(reuse, stage, specFile), { cwd: root }), dispatchId: reuse, terminal, reused: true };
+  }
   const result = run("orca", workerStartArgs(role, specFile, state.worktree?.selector), { cwd: root, timeoutMs: 300_000 });
   return { ...result, dispatchId: findDispatchId(result.output), terminal: findTerminal(result.output) };
 }
@@ -48,16 +51,20 @@ export function startStage({ root, id, stage, taskFile, config, userApproved }) 
 
   const specFile = specPath(root, id, stage);
   writeFileSync(specFile, buildSpec(root, id, stage, readFileSync(taskFile, "utf8"), roleText(root, config, STAGES[stage].role)));
-  const result = launch({ root, state, stage, role: config.roles[STAGES[stage].role], specFile });
+  const role = config.roles[STAGES[stage].role];
+  const standing = remembersStanding(state, stage) ? readStandingSession(root) : null;
+  const retired = standing && retirement(standing, { id, role });
+  const result = launch({ root, state, stage, role, specFile, id, standing });
 
   writeState(root, id, recordStage(state, { stage, started: result.ok, dispatchId: result.dispatchId, terminal: result.terminal }));
   if (result.ok && !result.dispatchId) {
     return { ok: false, output: `${tail(result.output)}\nworker started but its dispatch id was not found; ask the user.` };
   }
   if (result.ok && result.dispatchId) setWorker(state.worktree?.path ?? root, { terminal: result.terminal, dispatchId: result.dispatchId, role: STAGES[stage].role });
-  if (result.ok && remembersStanding(state, stage)) writeStandingDispatch(root, result.dispatchId, result.terminal);
+  if (result.ok && remembersStanding(state, stage)) writeStandingSession(root, nextStanding(standing, { id, role, dispatchId: result.dispatchId, terminal: result.terminal }));
   const board = result.ok ? moveBoard(root, state, stage) : "";
-  return { ok: result.ok, output: [summarizeReceipt(result.output), board, adviceFor(result, state, root)].filter(Boolean).join("\n") };
+  const renewed = result.ok && retired ? `new bugfix session: ${retired}; the previous tab stays open` : "";
+  return { ok: result.ok, output: [summarizeReceipt(result.output), board, renewed, adviceFor(result, state, root)].filter(Boolean).join("\n") };
 }
 
 function adviceFor(result, state, root) {

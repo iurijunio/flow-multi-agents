@@ -6,7 +6,7 @@ You talk to one agent, the coordinator. It plans, then hands each task to an imp
 running as separate agents inside [Orca](https://github.com/stablyai/orca). You pick which tool and model
 plays each role: a strong model to coordinate, cheaper ones to write and review code.
 
-Node.js, no npm dependencies, about 2,200 lines of source and 123 tests.
+Node.js, no npm dependencies, about 2,200 lines of source and 127 tests.
 
 ## The problem
 

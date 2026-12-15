@@ -1,6 +1,7 @@
 import { rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { leftoverFiles } from "../check/leftover-files.mjs";
+import { newArtifacts } from "../check/new-artifacts.mjs";
 import { run, tail } from "../proc.mjs";
 import { readReport } from "../report/report.mjs";
 import { clearCurrentRun, readCurrentRun } from "./current-run.mjs";
@@ -47,6 +48,7 @@ export function closeRun(root, id, { userApproved = false } = {}) {
   if (state.worktree) clearCurrentRun(state.worktree.path); // the marker copy begin wrote there
   lines.push(...boardLines(root, state));
   if (note) lines.push(note);
+  lines.push(...artifactLines(newArtifacts(state.worktree?.path ?? root, state.startedAt)));
   if (strays.length) lines.push(`new in ${tmpdir()} (not deleted, ask the user):`, ...strays.map((name) => `- ${name}`));
   return lines.join("\n");
 }
@@ -59,6 +61,18 @@ function clearIfActive(root, id) {
     clearCurrentRun(root); // a corrupted marker would block every new run
     return `current-run file was corrupted and was cleared (${error.message})`;
   }
+}
+
+const LISTED_ARTIFACTS = 15;
+
+// A warning only: logs and data may be wanted evidence, so the user decides.
+export function artifactLines({ files, error }) {
+  if (error) return [`files written in the project not checked: ${error}`];
+  if (!files.length) return [];
+  const rest = files.length - LISTED_ARTIFACTS;
+  const lines = files.slice(0, LISTED_ARTIFACTS).map((file) => `- ${file}`);
+  if (rest > 0) lines.push(`- and ${rest} more`);
+  return ["written in the project during the run, not code or docs (not deleted, ask the user):", ...lines];
 }
 
 /** Closes the run's worker tabs. Only after the user said so. */

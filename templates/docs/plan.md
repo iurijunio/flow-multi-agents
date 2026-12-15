@@ -6,6 +6,9 @@
 ## Files and modules
 - <path> - <what it owns>
 
+## Tasks
+- <one task file per run: a run has a single implement stage>
+
 ## Contracts
 - <format or interface that crosses a boundary, and its owner>
 

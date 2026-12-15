@@ -104,6 +104,8 @@ Every tracked file under `bin/`, `src/` and `templates/` is listed once (checked
 | `check.mjs` | Runs the blocking checks (size, personal data, secrets, hand-made files, project commands) and the warnings | `cli.mjs` |
 | `changed-files.mjs` | Lists the changed files from `git status` | `check.mjs` |
 | `file-kinds.mjs` | Which files are code or text, what a test file is, what a comment line is | `check.mjs`, `manual-files.mjs`, `personal-data.mjs`, `secrets-in-text.mjs`, `static-values.mjs` |
+| `leftover-files.mjs` | New scripts of a run that nothing mentions; `close` refuses them | `close.mjs` |
+| `new-artifacts.mjs` | Files a run wrote that are not code or docs; `close` lists them | `close.mjs` |
 | `manual-files.mjs` | Finds config files a person must create by hand and that have no `.example` model | `check.mjs` |
 | `personal-data.mjs` | Finds home paths, the machine user name, host name and git e-mail in text files | `check.mjs` |
 | `project-checks.mjs` | Validates the `checks` field and writes the "no project checks" notice | `check.mjs`, `cli.mjs`, `config.mjs`, `install/install.mjs` |

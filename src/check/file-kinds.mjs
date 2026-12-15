@@ -20,6 +20,11 @@ export const isMarkedLine = (line) => line.includes(STATIC_OK);
 
 export const isCode = (file) => CODE_EXTENSIONS.has(extname(file));
 export const isText = (file) => TEXT_EXTENSIONS.has(extname(file));
+export const isDoc = (file) => extname(file) === ".md";
+
+const HIDDEN_DIR = /(^|\/)\.[^/]+\//;
+/** The harness and tool folders, CI and git hooks. Takes git's forward-slash paths. */
+export const isInHiddenDir = (file) => HIDDEN_DIR.test(file);
 
 const normalize = (file) => file.replace(/\\/g, "/");
 const HARNESS_PREFIX = `${FLOW_DIR}/`;

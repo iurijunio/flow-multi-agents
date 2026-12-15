@@ -21,6 +21,8 @@ active at a time. Hard guards depend on your tool; where none exists, these rule
 ## Failures
 - A failed start or stopped worker: report it and ask the user. No retry, no manual terminal, no
   config change, no workaround.
+- The same stage stops twice without a report: do not send it again. Tell the user and propose another
+  model or a new session.
 - A worker permission prompt (escalation with an approval id): refuse it with
   `orca orchestration deny --dispatch <id> --prompt <approval id> --reason "not allowed by the flow; note it in the report"`
   and tell the user in one line. Never approve; only the user may.
@@ -59,7 +61,7 @@ active at a time. Hard guards depend on your tool; where none exists, these rule
 1. `{{flowCli}} preflight` - any FAIL: stop and ask the user.
 2. `{{flowCli}} new <run> [feature|bugfix]`. Runs work in the
    project folder, on the branch it is on; `new` prints it (branch rules above). A feature has its own
-   implementer session; all bugfix runs share one standing session. Add
+   implementer session; bugfix runs share a standing session, renewed after a few runs. Add
    `--worktree` only when the user approves it (they keep working in the project folder, or the work may
    be thrown away): commit docs/ first. Without it, never switch branches while the run is open.
 3. Feature: the subtask file from the plan is the task. Bugfix: write goal, files, limits and

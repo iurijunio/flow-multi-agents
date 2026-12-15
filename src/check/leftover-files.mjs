@@ -4,7 +4,7 @@ import { basename, extname, join } from "node:path";
 import { run } from "../proc.mjs";
 import { FLOW_DIR } from "../run/paths.mjs";
 import { newFiles } from "./changed-files.mjs";
-import { isTestFile } from "./file-kinds.mjs";
+import { isInHiddenDir, isTestFile } from "./file-kinds.mjs";
 import { readLines } from "./read-lines.mjs";
 
 const SCRIPT_EXTENSIONS = new Set([".py", ".js", ".mjs", ".cjs", ".ts", ".sh", ".ps1", ".bat", ".cmd", ".rb"]);
@@ -12,7 +12,6 @@ const SCRIPT_EXTENSIONS = new Set([".py", ".js", ".mjs", ".cjs", ".ts", ".sh", "
 const BY_CONVENTION = /^(__init__|__main__|conftest|index|main|setup|manage|noxfile)$|\.(config|d)$/;
 const THROWAWAY_NAME = /^(tmp|temp|debug|repro|scratch)[_.-]/i;
 const KEEP_MARKER = /(#|\/\/|::|\bREM\b)\s*keep:\s*\S/i;
-const HIDDEN_DIR = /(^|\/)\.[^/]+\//; // the harness and tool folders, CI and git hooks
 // Where loose scripts pile up. Elsewhere frameworks load files by folder (migrations, routes).
 const LOOSE_PLACE = /^(?:[^/]+$|(?:.*\/)?(?:scripts|tools)\/)/;
 
@@ -25,7 +24,7 @@ function isMentioned(root, file, stem) {
 function isScaffolding(root, file, since) {
   const extension = extname(file);
   const stem = basename(file, extension);
-  if (!SCRIPT_EXTENSIONS.has(extension) || HIDDEN_DIR.test(file) || BY_CONVENTION.test(stem) || isTestFile(file)) return false;
+  if (!SCRIPT_EXTENSIONS.has(extension) || isInHiddenDir(file) || BY_CONVENTION.test(stem) || isTestFile(file)) return false;
   try {
     if (statSync(join(root, file)).mtimeMs < since) return false; // not touched since before the run
     if (readLines(root, file).some((line) => KEEP_MARKER.test(line))) return false;

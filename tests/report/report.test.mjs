@@ -41,3 +41,7 @@ test("evidence may start on the lines below the heading; an empty section or pla
   assert.equal(parsed("EVIDENCE:"), null);
   assert.equal(parsed("EVIDENCE:\n<the command you ran>"), null);
 });
+
+test("only the first two suggestions are kept", () => {
+  assert.deepEqual(parseReport("VERDICT: pass\nSUGGEST:\n- a\n- b\n- c\n").suggest, ["a", "b"]);
+});

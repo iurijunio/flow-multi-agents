@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { closeRun } from "../../src/run/close.mjs";
+import { artifactLines, closeRun } from "../../src/run/close.mjs";
 import { readCurrentRun } from "../../src/run/current-run.mjs";
 import { createRun } from "../../src/run/new-run.mjs";
 import { readState, recordStage, writeState } from "../../src/run/state.mjs";
@@ -37,4 +37,11 @@ test("close refuses a pass without evidence until the user accepts it", () => {
     rmSync(root, { recursive: true, force: true });
     rmSync(runTempDir("t-unverified"), { recursive: true, force: true });
   }
+});
+
+test("the artifact warning is cut at 15 and shows a failed check", () => {
+  const files = Array.from({ length: 17 }, (_, index) => `var/${index}.log`);
+  assert.equal(artifactLines({ files, error: null }).at(-1), "- and 2 more");
+  assert.deepEqual(artifactLines({ files: [], error: null }), []);
+  assert.match(artifactLines({ files: [], error: "no git" })[0], /not checked: no git/);
 });

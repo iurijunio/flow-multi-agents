@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 
 const SECTIONS = ["BLOCKING", "MINOR", "SUGGEST"];
+export const MAX_SUGGESTIONS = 2; // more than this was runbooks and repeats that nobody resolved
 
 export const REPORT_SHAPE = `VERDICT: pass|fail
 EVIDENCE: <the command you ran and the end of its output; required for pass>
@@ -10,7 +11,7 @@ BLOCKING:
 MINOR:
 - <item, or none>
 SUGGEST:
-- <only if you saw a real problem, or a way to save tokens: the automation, rule or script to add; else none>`;
+- <at most ${MAX_SUGGESTIONS}: an automation, rule or script to add for a real problem or token waste; never steps to run or a task; else none>`;
 
 /** The first line of real content after `EVIDENCE:`, on the same line or below it, or null. */
 function evidenceOf(text) {
@@ -35,14 +36,14 @@ export function parseReport(text) {
     else if (current && line.startsWith("- ") && !/^-\s*"?none\.?"?\s*$/i.test(line)) lists[current].push(line.slice(2));
   }
   const evidence = evidenceOf(text);
-  return { verdict, evidence, blocking: lists.BLOCKING, minor: lists.MINOR, suggest: lists.SUGGEST };
+  return { verdict, evidence, blocking: lists.BLOCKING, minor: lists.MINOR, suggest: lists.SUGGEST.slice(0, MAX_SUGGESTIONS), dropped: Math.max(0, lists.SUGGEST.length - MAX_SUGGESTIONS) };
 }
 
 export const readReport = (path) => parseReport(readFileSync(path, "utf8"));
 
 /** Only what the coordinator must act on or relay; minor items stay in the file. */
-export function summarize({ verdict, evidence, blocking, minor, suggest }, path) {
+export function summarize({ verdict, evidence, blocking, minor, suggest, dropped }, path) {
   const head = `verdict=${verdict} blocking=${blocking.length} minor=${minor.length} file=${path}`;
   const warning = verdict === "pass" && !evidence ? ["WARNING: pass without EVIDENCE; not verified"] : [];
-  return [head, ...warning, ...blocking.map((item) => `- ${item}`), ...suggest.map((item) => `suggest: ${item}`)].join("\n");
+  return [head, ...warning, ...blocking.map((item) => `- ${item}`), ...suggest.map((item) => `suggest: ${item}`), ...(dropped ? [`suggest: ${dropped} more dropped (limit ${MAX_SUGGESTIONS})`] : [])].join("\n");
 }
